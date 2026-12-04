@@ -29,7 +29,12 @@ DADOS E MODO OFFLINE
 RECURSOS INCLUÍDOS
 - Botão “Instalar aplicación” e ícone de instalação FRANDOR DENIM.
 - Cache offline e aviso de conexão; preservação local dos dados e backup JSON.
+- Cadastro único de cada produto, sem repetir a ficha para cada loja. Na lista Stock, “Stock por tienda” permite informar o saldo real por talle para cada loja ou depósito; cada ajuste fica no histórico. “Cargar stock” continua servindo para adicionar novas entradas.
+- Ao cadastrar o produto, você escolhe uma loja ativa para a quantidade inicial por talle e informa separadamente a quantidade do depósito. O seletor acompanha a lista de lojas ativas. Para lançar ou corrigir o saldo das outras lojas, use “Stock por tienda”.
 - Estoque para Tienda 1, Tienda 2, Tienda 3 e Depósito. É possível renomear, adicionar e apagar lojas vazias; lojas com estoque ou histórico devem ser arquivadas.
 - Painel de histórico com filtros de data, vendas diárias, mensais e por dia da semana, ranking de produtos e itens de baixa saída.
 - Gráfico de faturamento por loja em períodos de 1 a 5 anos e comparação de dois meses.
-- Registro de compra de telas, pedidos enviados a grupos/talleres, recepção de peças, tela aproveitada, desperdício e saldo devolvido.
+- Registro de telas, pedidos enviados a talleres registrados, valor cobrado por unidad y total calculado de cada pedido, recepción de prendas y control de tela usada, desperdiciada y devuelta. Incluye comparación gráfica del total pagado y del promedio por unidad para cada taller.
+- En cada recepción de producción se registran por talle las prendas perfectas y las que tienen defectos. Los saldos de ambas condiciones quedan separados y se puede fijar un precio minorista especial para las prendas defectuosas en “Editar producto”.
+- El informe de calidad compara el porcentaje de fallas por taller, por tela/lote y por combinación de taller y tela. Las recepciones antiguas sin inspección de calidad no se incluyen en esos cálculos.
+- Para usar un modelo nuevo en producción, regístrelo una vez en “Nuevo producto”; desde “Producción” también está el botón “Registrar modelo nuevo”.
