@@ -95,4 +95,4 @@ function updateNetworkStatus(){if(navigator.onLine){networkStatus.classList.remo
 window.addEventListener('online',updateNetworkStatus);window.addEventListener('offline',updateNetworkStatus);updateNetworkStatus();
 if('storage'in navigator&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
-</script></body></html>
+</script><script src="./upgrades.js"></script></body></html>

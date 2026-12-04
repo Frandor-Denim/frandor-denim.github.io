@@ -2,7 +2,7 @@
   "id": "./",
   "name": "FRANDOR DENIM | Gestión de stock y ventas",
   "short_name": "FRANDOR DENIM",
-  "description": "Gestión local de stock, ventas, tiendas, telas y producción.",
+  "description": "Gestión de stock, ventas, tiendas, producción y calendario de publicaciones.",
   "lang": "es-AR",
   "start_url": "./",
   "scope": "./",
