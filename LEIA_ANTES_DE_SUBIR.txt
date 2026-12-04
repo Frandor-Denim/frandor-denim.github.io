@@ -1,0 +1,35 @@
+FRANDOR DENIM — versão instalável e com modo offline
+
+ARQUIVOS
+- index.html: aplicação completa.
+- manifest.webmanifest e sw.js: instalação PWA e cache da aplicação para abrir sem conexão depois da primeira visita.
+- icons/: ícones usados na instalação.
+
+COMO SUBIR
+1. Antes de substituir arquivos, abra a versão atual e use “Guardar copia JSON” para baixar um backup se já houver dados nesse navegador.
+2. Extraia este ZIP no computador.
+3. No repositório Frandor-Denim, use Add file > Upload files.
+4. Envie index.html, manifest.webmanifest, sw.js e a pasta icons para a raiz do repositório, preservando icons/icon-192.png e icons/icon-512.png.
+5. Confirme o commit na branch main. Não altere a configuração Pages (main / root).
+6. Aguarde a publicação do GitHub Pages e abra o link do site. Na primeira visita, conecte-se à internet para que o cache offline seja instalado.
+
+INSTALAÇÃO
+- Computador: Chrome/Edge, menu do navegador > instalar como aplicação. O botão da página oferece instruções.
+- Android: Chrome > ⋮ > Instalar aplicação ou Adicionar à tela inicial.
+- iPhone/iPad: Safari > Compartilhar > Adicionar à Tela de Início. O botão da página explica esse caminho.
+
+DADOS E MODO OFFLINE
+- Depois de abrir a aplicação online pelo menos uma vez, o HTML e os arquivos da aplicação ficam em cache para permitir abrir a aplicação offline.
+- As alterações são salvas no armazenamento do próprio aparelho e continuam disponíveis offline. Use “Guardar copia JSON” periodicamente e guarde o arquivo fora do aparelho.
+- Esta versão ainda NÃO sincroniza automaticamente lojas diferentes nem envia alterações para um banco central quando a internet volta. Isso será ativado na etapa de autenticação e Supabase.
+- Cada aparelho mantém dados próprios até essa sincronização. No futuro, a importação do histórico precisará consolidar movimentações sem somar saldos iniciais repetidos.
+- Se esta aplicação já tinha saldo usando a localização “Local”, a migração coloca esse saldo em “Tienda 1”. Confira a localização antes de usar dados reais.
+- O repositório mostrado está público e ainda não há login/permissões. Use somente dados de teste até configurar autenticação e banco central.
+
+RECURSOS INCLUÍDOS
+- Botão “Instalar aplicación” e ícone de instalação FRANDOR DENIM.
+- Cache offline e aviso de conexão; preservação local dos dados e backup JSON.
+- Estoque para Tienda 1, Tienda 2, Tienda 3 e Depósito. É possível renomear, adicionar e apagar lojas vazias; lojas com estoque ou histórico devem ser arquivadas.
+- Painel de histórico com filtros de data, vendas diárias, mensais e por dia da semana, ranking de produtos e itens de baixa saída.
+- Gráfico de faturamento por loja em períodos de 1 a 5 anos e comparação de dois meses.
+- Registro de compra de telas, pedidos enviados a grupos/talleres, recepção de peças, tela aproveitada, desperdício e saldo devolvido.
