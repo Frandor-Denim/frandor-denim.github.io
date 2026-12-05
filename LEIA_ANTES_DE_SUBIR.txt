@@ -1,40 +1,43 @@
-FRANDOR DENIM — versão instalável e com modo offline
+FRANDOR DENIM — FIREBASE: ARQUIVOS E CONFIGURAÇÃO
 
-ARQUIVOS
-- index.html: aplicação completa.
-- manifest.webmanifest e sw.js: instalação PWA e cache da aplicação para abrir sem conexão depois da primeira visita.
-- icons/: ícones usados na instalação.
+PARA O SITE GITHUB PAGES
+Extraia o ZIP e coloque estes itens no nível principal (raiz) do repositório, substituindo os arquivos de mesmo nome:
+- index.html
+- upgrades.js
+- firebase-bridge.js
+- sw.js
+- manifest.webmanifest
+- a pasta icons/ inteira
 
-COMO SUBIR
-1. Antes de substituir arquivos, abra a versão atual e use “Guardar copia JSON” para baixar um backup se já houver dados nesse navegador.
-2. Extraia este ZIP no computador.
-3. No repositório Frandor-Denim, use Add file > Upload files.
-4. Envie index.html, manifest.webmanifest, sw.js e a pasta icons para a raiz do repositório, preservando icons/icon-192.png e icons/icon-512.png.
-5. Confirme o commit na branch main. Não altere a configuração Pages (main / root).
-6. Aguarde a publicação do GitHub Pages e abra o link do site. Na primeira visita, conecte-se à internet para que o cache offline seja instalado.
+O arquivo firestore.rules é para copiar na tela Reglas do Firestore; não precisa ser usado como página do site.
 
-INSTALAÇÃO
-- Computador: Chrome/Edge, menu do navegador > instalar como aplicação. O botão da página oferece instruções.
-- Android: Chrome > ⋮ > Instalar aplicação ou Adicionar à tela inicial.
-- iPhone/iPad: Safari > Compartilhar > Adicionar à Tela de Início. O botão da página explica esse caminho.
+CONFIGURAÇÃO DE ACESSO DO DONO (uma vez)
+1. Firebase Console > Firestore Database > Reglas. Copie o conteúdo de firestore.rules para a tela e clique Publicar.
+2. Firebase Console > Authentication > Usuarios. Copie o UID da conta do dono.
+3. Firestore Database > Datos > Iniciar colección. Nome: frandor_access.
+4. ID do documento: cole o UID. Crie o campo activo, tipo booleano, valor true. Pode também adicionar rol, tipo string, valor owner.
+5. Não cadastre funcionários ainda: esta primeira versão autoriza integralmente os usuários com esse campo ativo. As permissões por função e por loja precisam ser adicionadas antes dos logins da equipe.
 
-DADOS E MODO OFFLINE
-- Depois de abrir a aplicação online pelo menos uma vez, o HTML e os arquivos da aplicação ficam em cache para permitir abrir a aplicação offline.
-- As alterações são salvas no armazenamento do próprio aparelho e continuam disponíveis offline. Use “Guardar copia JSON” periodicamente e guarde o arquivo fora do aparelho.
-- Esta versão ainda NÃO sincroniza automaticamente lojas diferentes nem envia alterações para um banco central quando a internet volta. Isso será ativado na etapa de autenticação e Supabase.
-- Cada aparelho mantém dados próprios até essa sincronização. No futuro, a importação do histórico precisará consolidar movimentações sem somar saldos iniciais repetidos.
-- Se esta aplicação já tinha saldo usando a localização “Local”, a migração coloca esse saldo em “Tienda 1”. Confira a localização antes de usar dados reais.
-- O repositório mostrado está público e ainda não há login/permissões. Use somente dados de teste até configurar autenticação e banco central.
+COMO COMEÇAR
+1. Abra o site publicado e clique Ingresar na faixa Conexión Firebase.
+2. Use o e-mail e a senha do usuário que já criou no Firebase Authentication.
+3. Na aba Preparar Firebase, marque os registros que quer subir. Para iniciar, selecione pelo menos Produtos e Tiendas/deposito.
+4. Escolha o ambiente Pruebas, confira a seleção e clique Enviar selección a Firebase. O site guarda primeiro uma cópia local do estado atual e substitui os dados ativos pela seleção marcada.
+5. Use Pruebas para testar. Producción fica separado. Teste recuperação de estoque, venda e atualizações antes de enviar dados reais a Producción.
 
-RECURSOS INCLUÍDOS
-- Botão “Instalar aplicación” e ícone de instalação FRANDOR DENIM.
-- Cache offline e aviso de conexão; preservação local dos dados e backup JSON.
-- Cadastro único de cada produto, sem repetir a ficha para cada loja. Na lista Stock, “Stock por tienda” permite informar o saldo real por talle para cada loja ou depósito; cada ajuste fica no histórico. “Cargar stock” continua servindo para adicionar novas entradas.
-- Ao cadastrar o produto, você escolhe uma loja ativa para a quantidade inicial por talle e informa separadamente a quantidade do depósito. O seletor acompanha a lista de lojas ativas. Para lançar ou corrigir o saldo das outras lojas, use “Stock por tienda”.
-- Estoque para Tienda 1, Tienda 2, Tienda 3 e Depósito. É possível renomear, adicionar e apagar lojas vazias; lojas com estoque ou histórico devem ser arquivadas.
-- Painel de histórico com filtros de data, vendas diárias, mensais e por dia da semana, ranking de produtos e itens de baixa saída.
-- Gráfico de faturamento por loja em períodos de 1 a 5 anos e comparação de dois meses.
-- Registro de telas, pedidos enviados a talleres registrados, valor cobrado por unidad y total calculado de cada pedido, recepción de prendas y control de tela usada, desperdiciada y devuelta. Incluye comparación gráfica del total pagado y del promedio por unidad para cada taller.
-- En cada recepción de producción se registran por talle las prendas perfectas y las que tienen defectos. Los saldos de ambas condiciones quedan separados y se puede fijar un precio minorista especial para las prendas defectuosas en “Editar producto”.
-- El informe de calidad compara el porcentaje de fallas por taller, por tela/lote y por combinación de taller y tela. Las recepciones antiguas sin inspección de calidad no se incluyen en esos cálculos.
-- Para usar un modelo nuevo en producción, regístrelo una vez en “Nuevo producto”; desde “Producción” también está el botón “Registrar modelo nuevo”.
+APAGAR DADOS DE TESTE
+O botão Borrar datos del ambiente de pruebas solicita que digite BORRAR PRUEBAS. Ele apaga somente os documentos do ambiente de testes no Firestore. Não apaga a Producción nem os dados locais do aparelho. Para iniciar outro teste, volte a Preparar Firebase, marque o conjunto desejado e envie novamente a Pruebas.
+
+NOVAS FUNÇÕES DESTA VERSÃO
+- A aba Clientes reúne clientes por telefone e ordena por gasto, compras ou prendas. A autorização para promoções continua indicada individualmente; a exportação da lista não envia mensagens. Compras antigas sem número de venda são estimadas por data.
+- Em Cadastro, “Agregar talle 36” inclui esse talle na lista do modelo.
+- Em Produção, ao selecionar um modelo com “Baggy” ou “Bermuda” no nome, o sistema escolhe a curva de 10 corpos; se o nome contém “Mom”, escolhe a curva de 12. O total enviado se distribui automaticamente al digitar. Também é possível selecionar modo Manual e informar cada talle, ou trocar a curva quando necessário. Baggys/bermudas: 2 corpos de 38, 40 e 42 e 1 de 36, 44, 46 e 48. Mom: 1 corpo de 36 e 48 e 2 de 38, 40, 42, 44 e 46. Exemplo: 480 Mom = 40 de 36 e 48, e 80 de cada talle entre 38 e 46.
+- Na recepção da costura, os totais de prendas perfeitas, com defeito e total recebido aparecem além do detalhe por talle. O total perfeito também se distribui automaticamente com a curva do pedido, com opção de modo manual. As prendas só entram no estoque vendível após confirmar a recepção do lavado.
+
+LIMITES DESTA VERSÃO
+- Sincroniza os registros operacionais listados na seleção, depois que um ambiente é inicializado.
+- As publicações e seus arquivos de mídia continuam neste dispositivo; não são enviados ao Firebase nesta atualização.
+- Não crie dados reais em Pruebas. Quando estiver pronta para dados reais, escolha Producción e faça uma nova seleção.
+- A API key em firebase-bridge.js é a configuração pública normal de um app web; nunca publique senha de usuário nem credenciais de conta de serviço.
+
+- O cadastro de modelos oferece quatro tipos de talles: numérico 36–48 (inclui 36), numérico 1–4, por nome XS–XXL e personalizado. Nos três primeiros, as opções aparecem pré-selecionadas e podem ser desmarcadas; não é preciso digitá-las.
