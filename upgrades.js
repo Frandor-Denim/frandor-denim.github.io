@@ -28,6 +28,9 @@
     .migration-summary{font-weight:700;color:#343746}
     .metric-inputs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
     .metric-inputs label{flex:1;min-width:100px}
+    .debt-notice{max-width:1240px;margin:12px auto 0;padding:12px 16px;border-radius:10px;background:#fff5e8;border:1px solid #efc98f;color:#49371a}
+    .debt-notice .notice-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:750}
+    .debt-notice ul{margin:8px 0 0;padding-left:20px}
     @media(max-width:600px){.planning-card{padding:13px}.content-item{grid-template-columns:54px 1fr}.content-item .content-actions{grid-column:2}.content-thumb{width:54px;height:64px}}
   `;
   document.head.append(style);
@@ -36,7 +39,7 @@
   const main = document.querySelector('main');
   if (!tabs || !main || typeof state === 'undefined' || typeof save !== 'function') return;
 
-  tabs.insertAdjacentHTML('beforeend', '<button class="tab" data-tab="publicaciones">Biblioteca y calendario</button><button class="tab" data-tab="migracion">Preparar Firebase</button>');
+  tabs.insertAdjacentHTML('beforeend', '<button class="tab" data-tab="publicaciones">Biblioteca y calendario</button><button class="tab" data-tab="cuentas">Cuenta corriente</button><button class="tab" data-tab="migracion">Preparar Firebase</button>');
   main.insertAdjacentHTML('beforeend', `
     <section id="publicaciones" class="panel">
       <div class="planning-card">
@@ -60,14 +63,26 @@
       <div class="planning-card"><h3>Publicaciones preparadas</h3><p class="hint">Ordenadas por día y hora. Los resultados de Stories/Estados y publicaciones pueden anotarse para que el análisis aprenda qué horarios funcionaron mejor.</p><div id="postList"></div></div>
       <div class="planning-card"><h3>Feedback de horarios</h3><p class="hint">El sistema comparará visualizaciones e interacciones por día, horario y red con los datos que se registren. Instagram ofrece insights mediante su API autorizada; la disponibilidad para TikTok depende de la integración aprobada. El Estado de WhatsApp puede requerir medición manual; no asumiré que existe una API oficial para programarlo o consultar sus visualizaciones.</p><div class="planning-grid" id="bestTimeSummary"></div></div>
     </section>
+    <section id="cuentas" class="panel">
+      <div class="planning-card">
+        <h2>Cuenta corriente de clientes</h2>
+        <div class="planning-banner"><b>Ventas a plazo y cobros.</b> Al elegir “Cuenta corriente” en una venta, el stock se descuenta como en cualquier venta y aquí queda el importe, el vencimiento y los pagos. Esta información todavía se guarda solo en este dispositivo. El aviso de vencimientos aparecerá a quien abra esta versión local; cuando haya login, se restringirá al perfil Dueño y los vendedores no tendrán acceso a esta función.</div>
+        <div class="grid g4" id="accountKpis"></div>
+      </div>
+      <div class="planning-card"><h3>Agregar saldo inicial o deuda existente</h3><p class="hint">Use este formulario para registrar una cuenta que el cliente ya tenía antes de empezar a usar la aplicación. No descuenta stock ni crea una venta.</p>
+        <form id="openingAccountForm" class="planning-form"><div class="planning-grid"><div><label for="openingCustomer">Nombre del cliente</label><input id="openingCustomer" required></div><div><label for="openingPhone">Teléfono (opcional)</label><input id="openingPhone" type="tel"></div><div><label for="openingDate">Fecha de compra / origen de la deuda</label><input id="openingDate" type="date" required></div><div><label for="openingDue">Fecha límite de pago</label><input id="openingDue" type="date" required></div><div><label for="openingAmount">Importe adeudado (ARS)</label><input id="openingAmount" type="number" min="0.01" step="0.01" required></div><div><label for="openingNote">Detalle (opcional)</label><input id="openingNote" placeholder="Productos, acuerdo o referencia"></div></div><div class="row" style="margin-top:10px"><button class="btn gold" type="submit">Registrar saldo inicial</button></div></form>
+      </div>
+      <div class="planning-card"><div class="row" style="justify-content:space-between"><h3>Deudas y pagos</h3><div class="row"><select id="accountFilter" aria-label="Filtrar cuentas"><option value="pendientes">Pendientes</option><option value="todas">Todas</option><option value="vencidas">Vencidas</option><option value="saldadas">Saldadas</option></select><button class="btn light" type="button" id="exportAccounts">Exportar CSV de cuentas</button></div></div><div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Compra</th><th>Vence</th><th>Importe</th><th>Pagado</th><th>Saldo</th><th>Estado</th><th>Detalle / pago</th></tr></thead><tbody id="accountTable"></tbody></table></div></div>
+      <div class="planning-card" id="paymentPanel" style="display:none"><h3>Registrar pago</h3><p class="hint" id="paymentAccountLabel"></p><form id="accountPaymentForm" class="planning-form"><input id="paymentAccountId" type="hidden"><div class="planning-grid"><div><label for="accountPaymentAmount">Importe recibido (ARS)</label><input id="accountPaymentAmount" type="number" min="0.01" step="0.01" required></div><div><label for="accountPaymentDate">Fecha del pago</label><input id="accountPaymentDate" type="date" required></div><div><label for="accountPaymentMethod">Medio de pago</label><select id="accountPaymentMethod"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>Mercado Pago / QR</option><option>Otro</option></select></div><div><label for="accountPaymentNote">Nota (opcional)</label><input id="accountPaymentNote"></div></div><div class="row" style="margin-top:10px"><button class="btn gold" type="submit">Guardar pago</button><button class="btn light" id="cancelAccountPayment" type="button">Cancelar</button></div></form></div>
+    </section>
     <section id="migracion" class="panel">
       <div class="planning-card">
         <h2>Revisar y elegir datos para Firebase</h2>
-        <div class="planning-banner"><b>Nada se envía a Firebase desde esta pantalla.</b> Todavía no hay conexión con la base. Aquí se eligen registros locales o copias JSON de otros dispositivos y se genera un paquete para revisar antes de la migración real. No se borra ni modifica el origen. Los archivos multimedia de publicaciones no van dentro del paquete JSON; en la conexión a Firebase se deberán subir aparte al almacenamiento de archivos.</div>
+        <div class="planning-banner"><b>La nube está separada por ambiente.</b> “Pruebas” permite verificar el acceso y borrar después únicamente los datos de prueba en Firebase. “Producción” es un espacio distinto. Nada local se envía sin seleccionar los registros y confirmar el envío. Las fotos y videos de la biblioteca de publicaciones siguen guardados en este dispositivo.</div>
         <p class="hint">Primero se incluyen solo los registros que marques. Los datos no seleccionados permanecen intactos en su dispositivo o archivo original.</p>
         <label for="migrationFiles">Agregar copias JSON de otros dispositivos</label><input id="migrationFiles" type="file" accept="application/json" multiple>
         <div id="migrationSources"></div>
-        <div class="row" style="margin-top:12px"><button class="btn light" type="button" id="selectNoMigration">Desmarcar todo</button><button class="btn gold" type="button" id="exportMigration">Descargar selección para revisar</button></div>
+        <div class="row" style="margin-top:12px"><button class="btn light" type="button" id="selectNoMigration">Desmarcar todo</button><button class="btn light" type="button" id="exportMigration">Descargar selección para revisar</button><button class="btn gold" type="button" id="sendMigrationToFirebase">Enviar selección a Firebase</button><button class="btn light" type="button" id="clearFirebaseTestData">Borrar datos del ambiente de pruebas</button></div>
         <p class="hint" id="migrationCount" aria-live="polite"></p>
       </div>
     </section>`);
@@ -78,14 +93,142 @@
     document.getElementById(btn.dataset.tab)?.classList.add('active');
     if (typeof window.render === 'function') window.render();
     renderPosts();
+    renderAccounts();
     renderMigration();
   }));
+
+  /* Cuenta corriente: compatible con la venta y con saldos iniciales anteriores. */
+  const paymentSelect = document.getElementById('paymentMethod');
+  if (paymentSelect && ![...paymentSelect.options].some(o => o.value === 'Cuenta corriente')) {
+    paymentSelect.insertAdjacentHTML('beforeend', '<option value="Cuenta corriente">Cuenta corriente · pago a plazo</option>');
+  }
+  const saleHint = document.getElementById('saleHint');
+  saleHint?.insertAdjacentHTML('afterend', `<div id="creditFields" class="planning-card" style="display:none;margin:8px 0 12px;padding:12px"><b>Venta a plazo</b><div class="planning-grid"><div><label for="creditDueDate">Fecha límite de pago</label><input id="creditDueDate" type="date"></div><div><label for="creditInitialPayment">Entrega inicial (ARS, opcional)</label><input id="creditInitialPayment" type="number" min="0" step=".01" value="0"></div><div><label for="creditInitialMethod">Medio de la entrega inicial</label><select id="creditInitialMethod"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>Mercado Pago / QR</option><option>Otro</option></select></div></div><small class="hint">Ingrese el nombre del cliente en el campo anterior. El saldo restante y el vencimiento aparecerán en Cuenta corriente.</small></div>`);
+  const creditFields = document.getElementById('creditFields');
+  const creditDue = document.getElementById('creditDueDate');
+  const creditInitial = document.getElementById('creditInitialPayment');
+  const clientInput = document.getElementById('client');
+  function localYmd(d) { const date = new Date(d); date.setMinutes(date.getMinutes() - date.getTimezoneOffset()); return date.toISOString().slice(0,10); }
+  function updateCreditFields() {
+    const active = paymentSelect?.value === 'Cuenta corriente';
+    if (creditFields) creditFields.style.display = active ? '' : 'none';
+    if (clientInput) clientInput.required = !!active;
+    if (creditDue) creditDue.required = !!active;
+    if (active && creditDue && !creditDue.value) {
+      const now = new Date(); creditDue.value = localYmd(new Date(now.getFullYear(), now.getMonth()+1, 0));
+    }
+  }
+  paymentSelect?.addEventListener('change', updateCreditFields);
+  updateCreditFields();
+
+  function accounts() { if (!Array.isArray(state.cuentasCorrientes)) state.cuentasCorrientes = []; return state.cuentasCorrientes; }
+  const debtState = account => {
+    const balance = Math.max(0, Number(account.saldo ?? account.importe ?? 0));
+    if (balance <= 0.009) return 'Saldada';
+    const today = localYmd(new Date());
+    if (account.fechaVencimiento && account.fechaVencimiento < today) return 'Vencida';
+    if (account.fechaVencimiento) {
+      const diff = Math.ceil((new Date(`${account.fechaVencimiento}T12:00:00`) - new Date(`${today}T12:00:00`)) / 86400000);
+      if (diff <= 7) return 'Por vencer';
+    }
+    return 'Pendiente';
+  };
+  const accountDate = v => v ? new Date(`${v}T12:00:00`).toLocaleDateString('es-AR') : '—';
+  const newAccountId = () => `cc_${Date.now()}_${Math.random().toString(36).slice(2,7)}`;
+  function renderAccounts() {
+    const body = document.getElementById('accountTable'); if (!body) return;
+    const rows = accounts().map(a => ({...a, saldo: Math.max(0, Number(a.saldo ?? a.importe ?? 0)), estado: debtState(a)}));
+    const open = rows.filter(a => a.saldo > .009), now = localYmd(new Date()), next = localYmd(new Date(Date.now()+7*86400000));
+    const totalDue = open.reduce((n,a) => n+a.saldo,0), overdue = open.filter(a => a.estado==='Vencida').reduce((n,a)=>n+a.saldo,0), upcoming = open.filter(a => a.fechaVencimiento && a.fechaVencimiento>=now && a.fechaVencimiento<=next).reduce((n,a)=>n+a.saldo,0), clients = new Set(open.map(a=>a.clienteId||a.clienteNombre)).size;
+    document.getElementById('accountKpis').innerHTML = `<div class="kpi">Saldo total pendiente<b>${money(totalDue)}</b></div><div class="kpi">Vencido<b>${money(overdue)}</b></div><div class="kpi">Vence en 7 días<b>${money(upcoming)}</b></div><div class="kpi">Clientes con saldo<b>${clients}</b></div>`;
+    const filter = document.getElementById('accountFilter')?.value || 'pendientes';
+    const filtered = rows.filter(a => filter==='todas' || (filter==='vencidas' ? a.estado==='Vencida' : filter==='saldadas' ? a.estado==='Saldada' : a.saldo>.009));
+    body.innerHTML = filtered.length ? filtered.sort((a,b)=>String(a.fechaVencimiento||'').localeCompare(String(b.fechaVencimiento||''))).map(a => {
+      const paid = Math.max(0, Number(a.importe||0)-a.saldo), detail = (a.items||[]).map(x=>`${x.producto||'Producto'}: ${Object.entries(x.talles||{}).map(([t,q])=>`${t} ${q}`).join(', ')}`).join(' · ') || a.observacion || 'Saldo inicial';
+      const paymentRows = (a.pagos||[]).map(p=>`${accountDate(p.fecha)} ${money(p.importe)} ${p.medioPago||''}`).join('<br>');
+      return `<tr><td><b>${fmt(a.clienteNombre||'—')}</b>${a.telefono?`<br>${fmt(a.telefono)}`:''}</td><td>${accountDate(a.fechaVenta)}</td><td>${accountDate(a.fechaVencimiento)}</td><td>${money(a.importe)}</td><td>${money(paid)}${paymentRows?`<br><small>${paymentRows}</small>`:''}</td><td><b>${money(a.saldo)}</b></td><td><span class="badge ${a.estado==='Vencida'?'warn':a.estado==='Saldada'?'ok':''}">${a.estado}</span></td><td>${fmt(detail)}${a.saldo>.009?`<br><button class="btn light" type="button" data-account-pay="${fmt(a.id)}" style="margin-top:6px">Registrar pago</button>`:''}</td></tr>`;
+    }).join('') : '<tr><td colspan="8" class="empty">No hay cuentas para este filtro.</td></tr>';
+    body.querySelectorAll('[data-account-pay]').forEach(btn => btn.addEventListener('click', () => {
+      const account = accounts().find(a=>a.id===btn.dataset.accountPay); if(!account)return;
+      document.getElementById('paymentAccountId').value=account.id;
+      document.getElementById('paymentAccountLabel').textContent=`${account.clienteNombre} · saldo actual ${money(account.saldo)} · vence ${accountDate(account.fechaVencimiento)}`;
+      document.getElementById('accountPaymentAmount').value=Number(account.saldo).toFixed(2);
+      document.getElementById('accountPaymentAmount').max=Number(account.saldo).toFixed(2);
+      document.getElementById('accountPaymentDate').value=localYmd(new Date());
+      document.getElementById('accountPaymentNote').value='';
+      document.getElementById('paymentPanel').style.display='';
+      document.getElementById('paymentPanel').scrollIntoView({behavior:'smooth',block:'start'});
+    }));
+  }
+  const NOTICE_KEY='frandor_debt_notice_date_v1';
+  const header=document.querySelector('header');
+  if(header&&!document.getElementById('debtNotice'))header.insertAdjacentHTML('afterend','<aside class="debt-notice" id="debtNotice" role="status" aria-live="polite" hidden></aside>');
+  function daysToDue(due){if(!due)return null;const today=new Date(`${localYmd(new Date())}T12:00:00`),target=new Date(`${due}T12:00:00`);return Math.round((target-today)/86400000)}
+  function renderDebtNotice(force=false){
+    const box=document.getElementById('debtNotice');if(!box)return;
+    const active=accounts().filter(a=>Number(a.saldo??a.importe??0)>.009),today=localYmd(new Date());
+    if(!active.length){box.hidden=true;return}
+    let seen='';try{seen=localStorage.getItem(NOTICE_KEY)||''}catch{}
+    if(!force&&seen===today){box.hidden=true;return}
+    const total=active.reduce((sum,a)=>sum+Number(a.saldo??a.importe??0),0),alerts=active.filter(a=>{const d=daysToDue(a.fechaVencimiento);return d===2||d===0||d<0});
+    const lines=alerts.slice(0,8).map(a=>{const d=daysToDue(a.fechaVencimiento),when=d<0?`vencida el ${accountDate(a.fechaVencimiento)}`:d===0?'vence hoy':'vence en dos días';return `<li><b>${fmt(a.clienteNombre||'Cliente')}</b>: ${money(a.saldo)} · ${when}</li>`}).join('');
+    box.innerHTML=`<div class="notice-head"><span>Recordatorio de cobro: ${active.length} cuenta(s) pendiente(s) · ${money(total)} por cobrar</span><div class="row"><button class="btn light" type="button" id="openAccountsFromNotice">Ver cuentas</button><button class="btn light" type="button" id="dismissDebtNotice" aria-label="Cerrar aviso">Cerrar</button></div></div>${lines?`<ul>${lines}</ul>`:'<div class="hint">Revise los vencimientos en Cuenta corriente.</div>'}`;
+    box.hidden=false;
+    const dismiss=()=>{try{localStorage.setItem(NOTICE_KEY,today)}catch{}box.hidden=true};
+    document.getElementById('dismissDebtNotice').onclick=dismiss;
+    document.getElementById('openAccountsFromNotice').onclick=()=>{dismiss();document.querySelector('[data-tab="cuentas"]')?.click()};
+  }
+  document.getElementById('accountFilter').addEventListener('change',renderAccounts);
+  document.getElementById('openingDate').value=localYmd(new Date());
+  document.getElementById('openingDue').value=localYmd(new Date(new Date().getFullYear(),new Date().getMonth()+1,0));
+  document.getElementById('openingAccountForm').addEventListener('submit',event=>{
+    event.preventDefault(); const name=document.getElementById('openingCustomer').value.trim(), phone=document.getElementById('openingPhone').value.trim(), amount=Number(document.getElementById('openingAmount').value), date=document.getElementById('openingDate').value, due=document.getElementById('openingDue').value;
+    if(!name||!date||!due||!Number.isFinite(amount)||amount<=0)return alert('Complete nombre, fechas e importe de la deuda.');
+    const customer=saveClient(name,phone,false);
+    accounts().unshift({id:newAccountId(),origen:'saldo_inicial',clienteId:customer?.id||'',clienteNombre:name,telefono:phone,fechaVenta:date,fechaVencimiento:due,importe:+amount.toFixed(2),saldo:+amount.toFixed(2),observacion:document.getElementById('openingNote').value.trim(),items:[],pagos:[]});
+    save(); event.target.reset(); document.getElementById('openingDate').value=localYmd(new Date()); renderAccounts(); alert('Saldo inicial registrado.');
+  });
+  document.getElementById('accountPaymentForm').addEventListener('submit',event=>{
+    event.preventDefault(); const account=accounts().find(a=>a.id===document.getElementById('paymentAccountId').value); if(!account)return;
+    const amount=Number(document.getElementById('accountPaymentAmount').value), balance=Number(account.saldo||0), date=document.getElementById('accountPaymentDate').value;
+    if(!Number.isFinite(amount)||amount<=0||amount>balance+.009)return alert(`El pago debe ser mayor que cero y no superar el saldo de ${money(balance)}.`);
+    const method=document.getElementById('accountPaymentMethod').value, note=document.getElementById('accountPaymentNote').value.trim();
+    account.pagos=Array.isArray(account.pagos)?account.pagos:[]; account.pagos.push({id:`pay_${Date.now()}`,fecha:date,importe:+amount.toFixed(2),medioPago:method,observacion:note}); account.saldo=Math.max(0,+((balance-amount).toFixed(2))); account.estado=debtState(account);
+    const paidDate=new Date(`${date}T12:00:00`); log({tipo:'Cobro cuenta corriente',lugar:account.lugar||'—',productId:'',producto:'Cobro · '+account.clienteNombre,talle:'—',cantidad:0,lista:0,descuento:0,total:+amount.toFixed(2),canal:'Cuenta corriente',medioPago:method,clienteId:account.clienteId||'',clienteNombre:account.clienteNombre||'',clienteTelefono:account.telefono||'',cuentaCorrienteId:account.id,fechaVencimiento:account.fechaVencimiento,fecha:paidDate.toLocaleDateString('es-AR'),fechaISO:paidDate.toISOString(),observacion:note||'Pago registrado'});
+    save(); document.getElementById('paymentPanel').style.display='none'; event.target.reset(); renderAccounts(); alert(account.saldo===0?'Cuenta saldada.':'Pago registrado. Saldo restante: '+money(account.saldo));
+  });
+  document.getElementById('cancelAccountPayment').addEventListener('click',()=>{document.getElementById('paymentPanel').style.display='none';document.getElementById('accountPaymentForm').reset()});
+  document.getElementById('exportAccounts').addEventListener('click',()=>{
+    const headers=['cliente','telefono','fechaVenta','fechaVencimiento','importe','saldo','estado','pagos','detalle'];
+    const rows=accounts().map(a=>[a.clienteNombre,a.telefono,a.fechaVenta,a.fechaVencimiento,a.importe,a.saldo,debtState(a),(a.pagos||[]).map(p=>`${p.fecha} ${p.importe} ${p.medioPago}`).join(' | '),a.observacion]);
+    const csv=[headers,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');
+    const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='cuentas_corrientes_frandor.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  const originalFinishSale=document.getElementById('finishSale')?.onclick;
+  if(originalFinishSale) document.getElementById('finishSale').onclick=function(event){
+    if(paymentSelect.value!=='Cuenta corriente')return originalFinishSale.call(this,event);
+    const customerName=clientInput.value.trim(), customerPhone=document.getElementById('clientPhone').value.trim(), due=creditDue.value, amount=Number(creditInitial.value||0), totals=getTotals(), saleReason=document.getElementById('discountReason').value.trim();
+    if(!customerName)return alert('Para vender a cuenta corriente, indique el nombre del cliente.'),false;
+    if(!due)return alert('Indique la fecha límite de pago.'),false;
+    if(due<localYmd(new Date()))return alert('La fecha límite no puede estar en el pasado para una venta nueva.'),false;
+    if(!Number.isFinite(amount)||amount<0||amount>totals.net+.009)return alert('La entrega inicial debe estar entre cero y el total de la venta.'),false;
+    const order=JSON.parse(JSON.stringify(cart)),before=new Set(state.historial.map(h=>h.id)),entryMethod=document.getElementById('creditInitialMethod').value;
+    originalFinishSale.call(this,event);
+    if(cart.length!==0)return false;
+    const phone=customerPhone,digits=phone.replace(/\D/g,''),customer=digits?state.clientes.find(c=>c.telefonoClave===digits):[...state.clientes].reverse().find(c=>String(c.nombre||'').toLowerCase()===customerName.toLowerCase());
+    const id=newAccountId(), total=+totals.net.toFixed(2), down=+amount.toFixed(2), balance=+(total-down).toFixed(2), now=new Date();
+    const record={id,origen:'venta',clienteId:customer?.id||'',clienteNombre:customerName,telefono:phone,fechaVenta:localYmd(now),fechaVencimiento:due,importe:total,saldo:balance,lugar:order[0]?.lugar||'',observacion:saleReason,items:order.map((x,i)=>({producto:x.nombre,color:x.color,lugar:x.lugar,averiada:x.averiada,talles:x.cant,cantidad:x.qtd,importe:+Math.max(0,(totals.subs[i]-(totals.gross?totals.discount*totals.subs[i]/totals.gross:0))).toFixed(2)})),pagos:down>0?[{id:`pay_${Date.now()}`,fecha:localYmd(now),importe:down,medioPago:entryMethod,observacion:'Entrega inicial'}]:[]};
+    accounts().unshift(record);
+    state.historial.filter(h=>!before.has(h.id)).forEach(h=>{h.cuentaCorrienteId=id;h.fechaVencimiento=due});
+    if(down>0){const paidDate=new Date();log({tipo:'Cobro cuenta corriente',lugar:record.lugar,productId:'',producto:'Entrega inicial · '+customerName,talle:'—',cantidad:0,lista:0,descuento:0,total:down,canal:'Cuenta corriente',medioPago:entryMethod,clienteId:record.clienteId,clienteNombre:customerName,clienteTelefono:phone,cuentaCorrienteId:id,fechaVencimiento:due,observacion:'Entrega inicial'});}
+    save(); creditInitial.value='0'; updateCreditFields(); renderAccounts(); renderDebtNotice(true); return false;
+  };
 
   const sourceStates = [{ name: 'Este dispositivo · datos guardados en este navegador', state: state }];
   const chosen = new Set();
   const categories = [
     ['productos', 'Productos y saldos'], ['historial', 'Historial de movimientos'], ['clientes', 'Clientes y permisos de contacto'],
-    ['localizaciones', 'Tiendas y depósito'], ['telas', 'Telas y lotes'], ['ordenesProduccion', 'Órdenes y recepciones de producción'], ['talleres', 'Talleres'], ['ajustes', 'Configuración comercial']
+    ['localizaciones', 'Tiendas y depósito'], ['telas', 'Telas y lotes'], ['ordenesProduccion', 'Órdenes y recepciones de producción'], ['talleres', 'Talleres'], ['ajustes', 'Configuración comercial'], ['cuentasCorrientes', 'Cuentas corrientes y pagos']
   ];
   const fmt = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const getList = (s, key) => key === 'talleres' ? (Array.isArray(s.talleres) ? s.talleres : []) : key === 'ajustes' ? [{ minSurtido: s.minSurtido }] : (Array.isArray(s[key]) ? s[key] : []);
@@ -101,6 +244,7 @@
     if (key === 'telas') return [item.nombre, item.calidad, item.lote, `disponible: ${item.metrosDisponibles ?? item.metros ?? '—'} m`].filter(Boolean).join(' · ');
     if (key === 'ordenesProduccion') return [item.productoNombre || item.modelo || item.productoId, item.taller, item.fecha, `solicitadas: ${item.totalSolicitado ?? '—'}`, `perfectas: ${item.totalPerfectas ?? '—'}`, `averiadas: ${item.totalAveriadas ?? '—'}`].filter(Boolean).join(' · ');
     if (key === 'ajustes') return `Mínimo de prendas para mayorista surtido: ${item.minSurtido ?? '—'}`;
+    if (key === 'cuentasCorrientes') return `${item.clienteNombre || 'Cliente'} · deuda: ARS ${Number(item.importe||0).toLocaleString('es-AR')} · saldo: ARS ${Number(item.saldo||0).toLocaleString('es-AR')} · vence: ${item.fechaVencimiento || '—'}`;
     return String(item);
   }
   function sourceKey(si, cat, i) { return `${si}|${cat}|${i}`; }
@@ -142,7 +286,7 @@
     renderMigration();
   });
   document.getElementById('selectNoMigration').addEventListener('click', () => { chosen.clear(); renderMigration(); });
-  document.getElementById('exportMigration').addEventListener('click', () => {
+  function buildMigrationBundle() {
     if (!chosen.size) return alert('Marque al menos un registro para preparar la selección.');
     const exportSources = sourceStates.map((src, si) => {
       const records = {};
@@ -153,9 +297,28 @@
       });
       return Object.keys(records).length ? { origen: src.name, registros: records } : null;
     }).filter(Boolean);
-    const bundle = { formato: 'frandor-seleccion-migracion-v1', creadoEn: new Date().toISOString(), aclaracion: 'Paquete de revisión. No sincroniza ni crea datos en Firebase. Comparar duplicados y saldos antes de importar.', origenes: exportSources };
+    return { formato: 'frandor-seleccion-migracion-v1', creadoEn: new Date().toISOString(), aclaracion: 'Selección marcada por la usuaria para importar.', origenes: exportSources };
+  }
+  document.getElementById('exportMigration').addEventListener('click', () => {
+    const bundle = buildMigrationBundle(); if (!bundle) return;
     const url = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a'); a.href = url; a.download = 'frandor_seleccion_para_revisar_firebase.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  document.getElementById('sendMigrationToFirebase').addEventListener('click', async () => {
+    const bundle = buildMigrationBundle(); if (!bundle) return;
+    if (!window.FrandorFirebase) return alert('Firebase todavía no está disponible. Revise su conexión e inicie sesión.');
+    const env = document.getElementById('fbEnv')?.value || 'test';
+    const label = env === 'test' ? 'PRUEBAS' : 'PRODUCCIÓN';
+    if (!confirm(`Va a enviar únicamente los registros marcados al ambiente ${label}. El estado local activo se reemplazará por la selección después de importar. ¿Continuar?`)) return;
+    try { await window.FrandorFirebase.importSelected(bundle, env); alert(`Selección enviada al ambiente ${label}.`); }
+    catch (error) { alert(error?.message || 'No se pudo enviar la selección.'); }
+  });
+  document.getElementById('clearFirebaseTestData').addEventListener('click', async () => {
+    if (document.getElementById('fbEnv')?.value !== 'test') return alert('Seleccione primero el ambiente “Pruebas”.');
+    const phrase = prompt('Esto borra los registros de prueba guardados en Firebase. La producción y los datos locales no se borran. Escriba BORRAR PRUEBAS para confirmar:');
+    if (phrase !== 'BORRAR PRUEBAS') return;
+    try { await window.FrandorFirebase.clearTestData(); alert('Se borraron los datos guardados en el ambiente de pruebas. Los datos locales permanecen en este dispositivo.'); }
+    catch (error) { alert(error?.message || 'No se pudieron borrar los datos.'); }
   });
 
   const DB_NAME = 'frandor-content-library-v1';
@@ -269,5 +432,5 @@
     }).join('');
   }
 
-  updateDestinationFields(); updatePreview(); renderPosts(); renderMigration();
+  updateDestinationFields(); updatePreview(); renderPosts(); renderAccounts(); renderDebtNotice(); renderMigration();
 })();
