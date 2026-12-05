@@ -48,3 +48,6 @@ LIMITES DESTA VERSÃO
 
 - Producción ahora tiene dos formularios de lavado: Enviar a lavado y Recibir del lavado. El envío guarda lavandería (con sugerencias de nombres anteriores), fecha de envío, fecha estimada, cantidades por talle, total de prendas, valor unitario y total. La recepción permite registrar fecha, destino y cantidades perfectas/con defecto por talle, incluso en recepciones parciales; el stock se suma solo al recibir.
 - Para sincronizar estos registros con Firebase, publique también el archivo firestore.rules actualizado, que permite la colección de lavados. Incluya “Envíos y recepciones de lavado” al preparar una selección para Firebase.
+
+- Cadastre as lavanderias pela seção Lavanderías em Produção antes de registrar o envio. Cada envio fica vinculado a uma lavanderia escolhida; não se cria uma pendência automática quando a costura termina. A tabela compara número de remessas, prendas enviadas, total pago, média por prenda e preço de referência de cada lavanderia.
+- Para sincronizar também o cadastro dos lavaderos, publique a regra Firestore atualizada e inclua “Lavanderías registradas” na seleção para Firebase.

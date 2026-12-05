@@ -10,7 +10,7 @@
     appId: '1:612589965207:web:05d5637d6c996386ab7ed2',
     measurementId: 'G-LRBG0TJ863'
   };
-  const kinds = ['productos','historial','clientes','localizaciones','telas','ordenesProduccion','cuentasCorrientes','talleres'];
+  const kinds = ['productos','historial','clientes','localizaciones','telas','ordenesProduccion','lavados','lavanderias','cuentasCorrientes','talleres'];
   const activeKey = 'frandor_firebase_active_env_v1';
   let auth, db, activeEnv = localStorage.getItem(activeKey) || '', syncBusy = false, saveTimer = 0;
   const $ = (s, r=document) => r.querySelector(s);
@@ -37,7 +37,7 @@
     actions.innerHTML=user ? `<span id="fbCloudStatus">Elija los registros en “Preparar Firebase” y use “Enviar selección al ambiente ${envSelect.value==='test'?'de pruebas':'de producción'}”.</span>` : 'Inicie sesión para consultar la nube. La app no enviará sus datos locales hasta que elija registros y confirme la importación.';
   }
   const readRemote = async env => {
-    const out={productos:[],historial:[],clientes:[],localizaciones:[],telas:[],ordenesProduccion:[],cuentasCorrientes:[],talleres:[]};
+    const out={productos:[],historial:[],clientes:[],localizaciones:[],telas:[],ordenesProduccion:[],lavados:[],lavanderias:[],cuentasCorrientes:[],talleres:[]};
     for (const kind of kinds) {
       const snap=await db.collection(collectionName(env,kind)).get();
       out[kind]=snap.docs.map(doc=>{const data=doc.data();return kind==='talleres'?data.nombre:data;});
@@ -79,7 +79,7 @@
   window.FrandorFirebase={
     async importSelected(bundle,env=envSelect.value){
       if(!auth.currentUser) throw new Error('Inicie sesión primero.');
-      const merged={productos:[],historial:[],clientes:[],localizaciones:[],telas:[],ordenesProduccion:[],cuentasCorrientes:[],talleres:[],minSurtido:6};
+      const merged={productos:[],historial:[],clientes:[],localizaciones:[],telas:[],ordenesProduccion:[],lavados:[],lavanderias:[],cuentasCorrientes:[],talleres:[],minSurtido:6};
       (bundle.origenes||[]).forEach(source=>Object.entries(source.registros||{}).forEach(([key,list])=>{if(key==='ajustes'){if(list[0]?.minSurtido!=null)merged.minSurtido=list[0].minSurtido;}else if(Array.isArray(merged[key]))merged[key].push(...list)}));
       if(!merged.productos.length||!merged.localizaciones.length) throw new Error('Para iniciar la nube marque al menos un producto y las tiendas/deposito.');
       await writeState(env,merged);
