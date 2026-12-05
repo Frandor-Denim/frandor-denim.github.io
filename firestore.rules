@@ -20,7 +20,7 @@ service cloud.firestore {
 
     match /{collection}/{document} {
       allow read, write: if isActiveMember()
-        && collection.matches('frandor_(test|live)_(productos|historial|clientes|localizaciones|telas|ordenesProduccion|cuentasCorrientes|talleres|ajustes)');
+        && collection.matches('frandor_(test|live)_(productos|historial|clientes|localizaciones|telas|ordenesProduccion|lavados|cuentasCorrientes|talleres|ajustes)');
     }
   }
 }

@@ -40,4 +40,11 @@ LIMITES DESTA VERSÃO
 - Não crie dados reais em Pruebas. Quando estiver pronta para dados reais, escolha Producción e faça uma nova seleção.
 - A API key em firebase-bridge.js é a configuração pública normal de um app web; nunca publique senha de usuário nem credenciais de conta de serviço.
 
-- O cadastro de modelos oferece quatro tipos de talles: numérico 36–48 (inclui 36), numérico 1–4, por nome XS–XXL e personalizado. Nos três primeiros, as opções aparecem pré-selecionadas e podem ser desmarcadas; não é preciso digitá-las.
+- O cadastro de modelos oferece quatro tipos de talles: numérico 36–48 (inclui 36), numérico 1–5, por nome XS–XXL e personalizado. Nos três primeiros, as opções aparecem pré-selecionadas e podem ser desmarcadas; não é preciso digitá-las.
+
+- A inicialização também adiciona o talle 36, com saldo zero em cada localização, aos modelos existentes de talles numéricos de vestuário. Ele passa a aparecer nas abas que usam os talles do produto (estoque, venda, transferência, recebimentos e produção). Informe depois o estoque real do talle 36.
+
+- O sistema numérico curto vai de 1 a 5. Modelos existentes criados com a opção anterior de 1 a 4 recebem talle 5 com saldo zero em cada localização.
+
+- Producción ahora tiene dos formularios de lavado: Enviar a lavado y Recibir del lavado. El envío guarda lavandería (con sugerencias de nombres anteriores), fecha de envío, fecha estimada, cantidades por talle, total de prendas, valor unitario y total. La recepción permite registrar fecha, destino y cantidades perfectas/con defecto por talle, incluso en recepciones parciales; el stock se suma solo al recibir.
+- Para sincronizar estos registros con Firebase, publique también el archivo firestore.rules actualizado, que permite la colección de lavados. Incluya “Envíos y recepciones de lavado” al preparar una selección para Firebase.
