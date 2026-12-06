@@ -45,5 +45,7 @@ LIMITES DESTA VERSÃO
 - As vendas de hoje ficam na aba “Ventas realizadas”. “Ver pedido” mostra cliente, artigos, talles, preços, pagamento e dados de envio.
 - Na venda, “Pedido para envío” habilita endereço e instruções opcionais. Se não for envio, o pedido pode ser retirado ou entregue em ponto combinado.
 - Em “Ver pedido”, “Cancelar venta y devolver prendas” registra a anulação e devolve cada talle ao estoque de origem; o reintegro do pagamento deve ser tratado conforme o meio usado. Vendas com troca registrada não podem ser canceladas completas.
+- Dentro de “Ver pedido”, cada linha também permite “Cancelar prenda”: informe a quantidade e o sistema devolve somente essas unidades ao estoque de origem. O pedido mostra quantas unidades seguem vigentes e lista as peças canceladas.
 - “Registrar cambio” devolve a peça recebida ao estoque e desconta a peça entregue. É possível calcular a diferença pelo preço líquido original e preço atual do produto novo, ou escolher “No calcular diferencia” para troca sem ajuste monetário.
+- O detalhe do pedido mostra o que saiu e o que entrou em cada cambio, e também lista a peça entregue como parte do pedido atualizado.
 - “Finalizar venta y guardar” executa a gravação somente depois de validar carrinho, preço, estoque e dados obrigatórios. Quando conclui, baixa o estoque, grava o histórico, mostra confirmação e deixa o formulário limpo para a próxima venda.
