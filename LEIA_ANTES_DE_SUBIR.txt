@@ -51,3 +51,19 @@ LIMITES DESTA VERSÃO
 
 - Cadastre as lavanderias pela seção Lavanderías em Produção antes de registrar o envio. Cada envio fica vinculado a uma lavanderia escolhida; não se cria uma pendência automática quando a costura termina. A tabela compara número de remessas, prendas enviadas, total pago, média por prenda e preço de referência de cada lavanderia.
 - Para sincronizar também o cadastro dos lavaderos, publique a regra Firestore atualizada e inclua “Lavanderías registradas” na seleção para Firebase.
+
+
+AJUSTES DESTA VERSÃO
+- O cadastro de cada lavadero fica logo abaixo do seletor no formulário Enviado a lavado, no mesmo padrão do campo Taller. O preço por peça e o total calculado ficam no mesmo formulário.
+- A comparação por lavadero mostra preço médio por peça e prazo médio de retorno das remessas completas.
+- Em vendas a prazo, escolha um vencimento único ou cuotas mensais (2 a 36). A conta corrente lista vencimentos e valores; pagamentos são aplicados às parcelas mais antigas primeiro. O aviso no aplicativo destaca parcelas que vencem amanhã, vencem hoje ou estão vencidas quando alguém abre a página. Não é uma notificação externa com o aplicativo fechado.
+- Em cada cuota, use 'Registrar pago' para informar data, valor e meio de pagamento; use 'Cambiar fecha' para conceder um novo prazo àquela parcela sem alterar as demais. A exportação CSV inclui o calendário de cuotas.
+
+
+ACTUALIZACIÓN: VENTAS MAYORISTAS Y STOCK
+- En Registrar venta, elija Mayorista y después Curva completa o Prendas surtidas.
+- En Curva completa, seleccione el producto e indique cuántas curvas necesita; la aplicación completa la cantidad por talle, muestra el total de prendas y estima el importe. Si el stock no alcanza para todos los talles, conserva los valores y avisa cuántas curvas completas hay disponibles.
+- En Prendas surtidas puede agregar varios productos y elegir las cantidades de cada talle en un mismo pedido; el subtotal y el total se recalculan al agregar cada producto.
+- “Tienda donde se realiza la venta” y “Descontar stock de” son campos separados. Puede registrar la venta en Tienda 1 y descontar la prenda de Tienda 2 o del depósito, sin registrar una transferencia previa. Cada producto del pedido surtido puede descontarse de un origen distinto.
+- Si cambia el producto, el origen o la modalidad antes de agregar, las cantidades ingresadas quedan guardadas como borrador para no tener que volver a cargarlas.
+- Para publicar esta actualización, reemplace los archivos del sitio por los de este ZIP, incluyendo index.html, upgrades.js, firebase-bridge.js, firestore.rules, sw.js y los archivos restantes. Luego actualice la página y, si la app está instalada, ciérrela y vuelva a abrirla para que descargue la nueva versión.
