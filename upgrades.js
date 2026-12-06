@@ -229,7 +229,7 @@
     accounts().unshift(record);
     state.historial.filter(h=>!before.has(h.id)).forEach(h=>{h.cuentaCorrienteId=id;h.fechaVencimiento=record.fechaVencimiento});
     if(down>0){const paidDate=new Date();log({tipo:'Cobro cuenta corriente',lugar:record.lugar,productId:'',producto:'Entrega inicial · '+customerName,talle:'—',cantidad:0,lista:0,descuento:0,total:down,canal:'Cuenta corriente',medioPago:entryMethod,clienteId:record.clienteId,clienteNombre:customerName,clienteTelefono:phone,cuentaCorrienteId:id,fechaVencimiento:record.fechaVencimiento,observacion:'Entrega inicial'});}
-    save(); creditInitial.value='0'; updateCreditFields(); renderAccounts(); renderDebtNotice(true); return false;
+    save(); creditInitial.value='0'; updateCreditFields(); renderAccounts(); renderDebtNotice(true); renderSalesToday(); showSaleSuccess('Venta concluida con éxito y registrada en Cuenta corriente. El formulario está listo para una nueva venta.'); return false;
   };
 
   const sourceStates = [{ name: 'Este dispositivo · datos guardados en este navegador', state: state }];

@@ -31,59 +31,19 @@ O botão Borrar datos del ambiente de pruebas solicita que digite BORRAR PRUEBAS
 NOVAS FUNÇÕES DESTA VERSÃO
 - A aba Clientes reúne clientes por telefone e ordena por gasto, compras ou prendas. A autorização para promoções continua indicada individualmente; a exportação da lista não envia mensagens. Compras antigas sem número de venda são estimadas por data.
 - Em Cadastro, “Agregar talle 36” inclui esse talle na lista do modelo.
-- Em Produção, ao selecionar um modelo com “Baggy” ou “Bermuda” no nome, o sistema escolhe a curva de 10 corpos; se o nome contém “Mom”, escolhe a curva de 12. O total enviado se distribui automaticamente al digitar. Também é possível selecionar modo Manual e informar cada talle, ou trocar a curva quando necessário. Baggys/bermudas: 2 corpos de 38, 40 e 42 e 1 de 36, 44, 46 e 48. Mom: 1 corpo de 36 e 48 e 2 de 38, 40, 42, 44 e 46. Exemplo: 480 Mom = 40 de 36 e 48, e 80 de cada talle entre 38 e 46.
-- Na recepção da costura, os totais de prendas perfeitas, com defeito e total recebido aparecem além do detalhe por talle. O total perfeito também se distribui automaticamente com a curva do pedido, com opção de modo manual. As prendas só entram no estoque vendível após confirmar a recepção do lavado.
+- Em Produção, a recepção da costura registra prendas perfeitas e com defeito; elas só entram no estoque vendible após confirmar a recepção do lavado.
 
 LIMITES DESTA VERSÃO
 - Sincroniza os registros operacionais listados na seleção, depois que um ambiente é inicializado.
 - As publicações e seus arquivos de mídia continuam neste dispositivo; não são enviados ao Firebase nesta atualização.
 - Não crie dados reais em Pruebas. Quando estiver pronta para dados reais, escolha Producción e faça uma nova seleção.
 - A API key em firebase-bridge.js é a configuração pública normal de um app web; nunca publique senha de usuário nem credenciais de conta de serviço.
-
-- O cadastro de modelos oferece quatro tipos de talles: numérico 36–48 (inclui 36), numérico 1–5, por nome XS–XXL e personalizado. Nos três primeiros, as opções aparecem pré-selecionadas e podem ser desmarcadas; não é preciso digitá-las.
-
-- A inicialização também adiciona o talle 36, com saldo zero em cada localização, aos modelos existentes de talles numéricos de vestuário. Ele passa a aparecer nas abas que usam os talles do produto (estoque, venda, transferência, recebimentos e produção). Informe depois o estoque real do talle 36.
-
-- O sistema numérico curto vai de 1 a 5. Modelos existentes criados com a opção anterior de 1 a 4 recebem talle 5 com saldo zero em cada localização.
-
-- Producción ahora tiene dos formularios de lavado: Enviar a lavado y Recibir del lavado. El envío guarda lavandería (con sugerencias de nombres anteriores), fecha de envío, fecha estimada, cantidades por talle, total de prendas, valor unitario y total. La recepción permite registrar fecha, destino y cantidades perfectas/con defecto por talle, incluso en recepciones parciales; el stock se suma solo al recibir.
-- Para sincronizar estos registros con Firebase, publique también el archivo firestore.rules actualizado, que permite la colección de lavados. Incluya “Envíos y recepciones de lavado” al preparar una selección para Firebase.
-
-- Cadastre as lavanderias pela seção Lavanderías em Produção antes de registrar o envio. Cada envio fica vinculado a uma lavanderia escolhida; não se cria uma pendência automática quando a costura termina. A tabela compara número de remessas, prendas enviadas, total pago, média por prenda e preço de referência de cada lavanderia.
-- Para sincronizar também o cadastro dos lavaderos, publique a regra Firestore atualizada e inclua “Lavanderías registradas” na seleção para Firebase.
-
-
-AJUSTES DESTA VERSÃO
-- O cadastro de cada lavadero fica logo abaixo do seletor no formulário Enviado a lavado, no mesmo padrão do campo Taller. O preço por peça e o total calculado ficam no mesmo formulário.
-- A comparação por lavadero mostra preço médio por peça e prazo médio de retorno das remessas completas.
-- Em vendas a prazo, escolha um vencimento único ou cuotas mensais (2 a 36). A conta corrente lista vencimentos e valores; pagamentos são aplicados às parcelas mais antigas primeiro. O aviso no aplicativo destaca parcelas que vencem amanhã, vencem hoje ou estão vencidas quando alguém abre a página. Não é uma notificação externa com o aplicativo fechado.
-- Em cada cuota, use 'Registrar pago' para informar data, valor e meio de pagamento; use 'Cambiar fecha' para conceder um novo prazo àquela parcela sem alterar as demais. A exportação CSV inclui o calendário de cuotas.
-
-
-ACTUALIZACIÓN: VENTAS MAYORISTAS Y STOCK
-- En Registrar venta, elija Mayorista y después Curva completa o Prendas surtidas.
-- En Curva completa, seleccione el producto e indique cuántas curvas necesita; la aplicación completa la cantidad por talle, muestra el total de prendas y estima el importe. Si el stock no alcanza para todos los talles, conserva los valores y avisa cuántas curvas completas hay disponibles.
-- En Prendas surtidas puede agregar varios productos y elegir las cantidades de cada talle en un mismo pedido; el subtotal y el total se recalculan al agregar cada producto.
-- “Tienda donde se realiza la venta” y “Descontar stock de” son campos separados. Puede registrar la venta en Tienda 1 y descontar la prenda de Tienda 2 o del depósito, sin registrar una transferencia previa. Cada producto del pedido surtido puede descontarse de un origen distinto.
-- Si cambia el producto, el origen o la modalidad antes de agregar, las cantidades ingresadas quedan guardadas como borrador para no tener que volver a cargarlas.
-- Para publicar esta actualización, reemplace los archivos del sitio por los de este ZIP, incluyendo index.html, upgrades.js, firebase-bridge.js, firestore.rules, sw.js y los archivos restantes. Luego actualice la página y, si la app está instalada, ciérrela y vuelva a abrirla para que descargue la nueva versión.
-
-
-ACTUALIZACIÓN: TRANSFERENCIAS ENTRE UBICACIONES
-- En “Transferencias”, seleccione el producto, el origen (cualquier tienda o el depósito) y el destino (cualquier otra ubicación).
-- Se muestran las existencias por talle en ambos lugares. El botón de curva completa transfiere una unidad de cada talle que tenga saldo en el origen.
-- Al confirmar, se descuenta del origen, se suma al destino, se registra en el historial y se actualizan la pestaña Stock y el formulario de ventas.
-- No se puede seleccionar el mismo lugar como origen y destino ni transferir más unidades de las disponibles.
-
-
-ACTUALIZACIÓN: DESCUENTO Y FINALIZACIÓN DE VENTAS
-- Los campos “Descuento fijo (ARS)” y “Descuento (%)” ahora se convierten entre sí y representan el mismo descuento; no se suman dos veces.
-- Si edita el importe, se calcula el porcentaje sobre el total del pedido. Si edita el porcentaje, se calcula el importe en ARS. El descuento sigue el formato que se modificó por última vez al agregar o quitar productos.
-- El descuento se limita al total de la venta.
-- Si falta stock al finalizar, el mensaje indica la cantidad solicitada y la disponible en el origen elegido.
-
-
-ACTUALIZACIÓN: DESCUENTO BIDIRECCIONAL Y VENTAS
-- Al editar el descuento fijo (ARS), se actualiza el porcentaje. Al editar el porcentaje, se actualiza el importe en ARS. Se representa un solo descuento y se aplica una vez.
-- Se quitó el campo “Motivo” del pedido; no hace falta completarlo para guardar la venta.
-- El mensaje de bloqueo por stock indica cantidad solicitada y disponible en la ubicación elegida.
+- Ao concluir uma venda em dinheiro ou outro meio, o sistema mostra “Venta concluida con éxito”. Nas vendas em conta corrente, a confirmação informa que a venda foi registrada nessa conta.
+- Após salvar uma venda, aparece uma confirmação verde na tela. Para conta corrente, a mensagem também informa que a venda foi registrada nessa conta.
+- Depois de uma venda concluída, o pedido, produto, cliente, telefone, desconto e dados da operação são limpos; a aba fica pronta para uma nova venda. A loja de venda permanece selecionada para agilizar o próximo registro.
+- A aba Registrar venta mostra a lista das vendas do dia, agrupada por venda, com horário, cliente, produtos/talles, meio de pagamento e total.
+- As vendas de hoje ficam na aba “Ventas realizadas”. “Ver pedido” mostra cliente, artigos, talles, preços, pagamento e dados de envio.
+- Na venda, “Pedido para envío” habilita endereço e instruções opcionais. Se não for envio, o pedido pode ser retirado ou entregue em ponto combinado.
+- Em “Ver pedido”, “Cancelar venta y devolver prendas” registra a anulação e devolve cada talle ao estoque de origem; o reintegro do pagamento deve ser tratado conforme o meio usado. Vendas com troca registrada não podem ser canceladas completas.
+- “Registrar cambio” devolve a peça recebida ao estoque e desconta a peça entregue. É possível calcular a diferença pelo preço líquido original e preço atual do produto novo, ou escolher “No calcular diferencia” para troca sem ajuste monetário.
+- “Finalizar venta y guardar” executa a gravação somente depois de validar carrinho, preço, estoque e dados obrigatórios. Quando conclui, baixa o estoque, grava o histórico, mostra confirmação e deixa o formulário limpo para a próxima venda.
