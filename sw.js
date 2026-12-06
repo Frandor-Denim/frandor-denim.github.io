@@ -1,4 +1,4 @@
-const CACHE_NAME = 'frandor-denim-shell-v18';
+const CACHE_NAME = 'frandor-denim-shell-v19';
 const APP_BASE = new URL('./', self.location.href);
 const SHELL = [
   APP_BASE.href,

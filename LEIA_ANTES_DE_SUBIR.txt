@@ -74,3 +74,10 @@ ACTUALIZACIÓN: TRANSFERENCIAS ENTRE UBICACIONES
 - Se muestran las existencias por talle en ambos lugares. El botón de curva completa transfiere una unidad de cada talle que tenga saldo en el origen.
 - Al confirmar, se descuenta del origen, se suma al destino, se registra en el historial y se actualizan la pestaña Stock y el formulario de ventas.
 - No se puede seleccionar el mismo lugar como origen y destino ni transferir más unidades de las disponibles.
+
+
+ACTUALIZACIÓN: DESCUENTO Y FINALIZACIÓN DE VENTAS
+- Los campos “Descuento fijo (ARS)” y “Descuento (%)” ahora se convierten entre sí y representan el mismo descuento; no se suman dos veces.
+- Si edita el importe, se calcula el porcentaje sobre el total del pedido. Si edita el porcentaje, se calcula el importe en ARS. El descuento sigue el formato que se modificó por última vez al agregar o quitar productos.
+- El descuento se limita al total de la venta.
+- Si falta stock al finalizar, el mensaje indica la cantidad solicitada y la disponible en el origen elegido.
