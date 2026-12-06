@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isActiveMember() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/frandor_access/$(request.auth.uid))
+        && get(/databases/$(database)/documents/frandor_access/$(request.auth.uid)).data.activo == true;
+    }
+
+    // El perfil de acceso solo puede ser consultado por su propio usuario.
+    // Los roles/permisos se administran desde Firebase Console.
+    match /frandor_access/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    match /frandor_sync_meta/{environment} {
+      allow read, write: if isActiveMember() && environment in ['test', 'live'];
+    }
+
+    match /{collection}/{document} {
+      allow read, write: if isActiveMember()
+        && collection.matches('frandor_(test|live)_(productos|historial|clientes|localizaciones|telas|ordenesProduccion|lavados|lavanderias|cuentasCorrientes|talleres|ajustes)');
+    }
+  }
+}

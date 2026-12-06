@@ -1,0 +1,49 @@
+FRANDOR DENIM — FIREBASE: ARQUIVOS E CONFIGURAÇÃO
+
+PARA O SITE GITHUB PAGES
+Extraia o ZIP e coloque estes itens no nível principal (raiz) do repositório, substituindo os arquivos de mesmo nome:
+- index.html
+- upgrades.js
+- firebase-bridge.js
+- sw.js
+- manifest.webmanifest
+- a pasta icons/ inteira
+
+O arquivo firestore.rules é para copiar na tela Reglas do Firestore; não precisa ser usado como página do site.
+
+CONFIGURAÇÃO DE ACESSO DO DONO (uma vez)
+1. Firebase Console > Firestore Database > Reglas. Copie o conteúdo de firestore.rules para a tela e clique Publicar.
+2. Firebase Console > Authentication > Usuarios. Copie o UID da conta do dono.
+3. Firestore Database > Datos > Iniciar colección. Nome: frandor_access.
+4. ID do documento: cole o UID. Crie o campo activo, tipo booleano, valor true. Pode também adicionar rol, tipo string, valor owner.
+5. Não cadastre funcionários ainda: esta primeira versão autoriza integralmente os usuários com esse campo ativo. As permissões por função e por loja precisam ser adicionadas antes dos logins da equipe.
+
+COMO COMEÇAR
+1. Abra o site publicado e clique Ingresar na faixa Conexión Firebase.
+2. Use o e-mail e a senha do usuário que já criou no Firebase Authentication.
+3. Na aba Preparar Firebase, marque os registros que quer subir. Para iniciar, selecione pelo menos Produtos e Tiendas/deposito.
+4. Escolha o ambiente Pruebas, confira a seleção e clique Enviar selección a Firebase. O site guarda primeiro uma cópia local do estado atual e substitui os dados ativos pela seleção marcada.
+5. Use Pruebas para testar. Producción fica separado. Teste recuperação de estoque, venda e atualizações antes de enviar dados reais a Producción.
+
+APAGAR DADOS DE TESTE
+O botão Borrar datos del ambiente de pruebas solicita que digite BORRAR PRUEBAS. Ele apaga somente os documentos do ambiente de testes no Firestore. Não apaga a Producción nem os dados locais do aparelho. Para iniciar outro teste, volte a Preparar Firebase, marque o conjunto desejado e envie novamente a Pruebas.
+
+NOVAS FUNÇÕES DESTA VERSÃO
+- A aba Clientes reúne clientes por telefone e ordena por gasto, compras ou prendas. A autorização para promoções continua indicada individualmente; a exportação da lista não envia mensagens. Compras antigas sem número de venda são estimadas por data.
+- Em Cadastro, “Agregar talle 36” inclui esse talle na lista do modelo.
+- Em Produção, a recepção da costura registra prendas perfeitas e com defeito; elas só entram no estoque vendible após confirmar a recepção do lavado.
+
+LIMITES DESTA VERSÃO
+- Sincroniza os registros operacionais listados na seleção, depois que um ambiente é inicializado.
+- As publicações e seus arquivos de mídia continuam neste dispositivo; não são enviados ao Firebase nesta atualização.
+- Não crie dados reais em Pruebas. Quando estiver pronta para dados reais, escolha Producción e faça uma nova seleção.
+- A API key em firebase-bridge.js é a configuração pública normal de um app web; nunca publique senha de usuário nem credenciais de conta de serviço.
+- Ao concluir uma venda em dinheiro ou outro meio, o sistema mostra “Venta concluida con éxito”. Nas vendas em conta corrente, a confirmação informa que a venda foi registrada nessa conta.
+- Após salvar uma venda, aparece uma confirmação verde na tela. Para conta corrente, a mensagem também informa que a venda foi registrada nessa conta.
+- Depois de uma venda concluída, o pedido, produto, cliente, telefone, desconto e dados da operação são limpos; a aba fica pronta para uma nova venda. A loja de venda permanece selecionada para agilizar o próximo registro.
+- A aba Registrar venta mostra a lista das vendas do dia, agrupada por venda, com horário, cliente, produtos/talles, meio de pagamento e total.
+- As vendas de hoje ficam na aba “Ventas realizadas”. “Ver pedido” mostra cliente, artigos, talles, preços, pagamento e dados de envio.
+- Na venda, “Pedido para envío” habilita endereço e instruções opcionais. Se não for envio, o pedido pode ser retirado ou entregue em ponto combinado.
+- Em “Ver pedido”, “Cancelar venta y devolver prendas” registra a anulação e devolve cada talle ao estoque de origem; o reintegro do pagamento deve ser tratado conforme o meio usado. Vendas com troca registrada não podem ser canceladas completas.
+- “Registrar cambio” devolve a peça recebida ao estoque e desconta a peça entregue. É possível calcular a diferença pelo preço líquido original e preço atual do produto novo, ou escolher “No calcular diferencia” para troca sem ajuste monetário.
+- “Finalizar venta y guardar” executa a gravação somente depois de validar carrinho, preço, estoque e dados obrigatórios. Quando conclui, baixa o estoque, grava o histórico, mostra confirmação e deixa o formulário limpo para a próxima venda.
