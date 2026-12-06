@@ -213,7 +213,7 @@
   const originalFinishSale=document.getElementById('finishSale')?.onclick;
   if(originalFinishSale) document.getElementById('finishSale').onclick=function(event){
     if(paymentSelect.value!=='Cuenta corriente')return originalFinishSale.call(this,event);
-    const customerName=clientInput.value.trim(), customerPhone=document.getElementById('clientPhone').value.trim(), firstDue=creditDue.value, amount=Number(creditInitial.value||0), totals=getTotals(), saleReason=document.getElementById('discountReason').value.trim(), plan=creditPlan?.value||'unico', installmentCount=plan==='cuotas'?Number(creditInstallmentCount?.value||0):1;
+    const customerName=clientInput.value.trim(), customerPhone=document.getElementById('clientPhone').value.trim(), firstDue=creditDue.value, amount=Number(creditInitial.value||0), totals=getTotals(), saleReason='', plan=creditPlan?.value||'unico', installmentCount=plan==='cuotas'?Number(creditInstallmentCount?.value||0):1;
     if(!customerName)return alert('Para vender a cuenta corriente, indique el nombre del cliente.'),false;
     if(!firstDue)return alert('Indique la fecha del primer vencimiento.'),false;
     if(firstDue<localYmd(new Date()))return alert('La fecha del primer vencimiento no puede estar en el pasado.'),false;

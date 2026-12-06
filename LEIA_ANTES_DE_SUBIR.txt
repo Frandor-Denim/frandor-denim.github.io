@@ -81,3 +81,9 @@ ACTUALIZACIÓN: DESCUENTO Y FINALIZACIÓN DE VENTAS
 - Si edita el importe, se calcula el porcentaje sobre el total del pedido. Si edita el porcentaje, se calcula el importe en ARS. El descuento sigue el formato que se modificó por última vez al agregar o quitar productos.
 - El descuento se limita al total de la venta.
 - Si falta stock al finalizar, el mensaje indica la cantidad solicitada y la disponible en el origen elegido.
+
+
+ACTUALIZACIÓN: DESCUENTO BIDIRECCIONAL Y VENTAS
+- Al editar el descuento fijo (ARS), se actualiza el porcentaje. Al editar el porcentaje, se actualiza el importe en ARS. Se representa un solo descuento y se aplica una vez.
+- Se quitó el campo “Motivo” del pedido; no hace falta completarlo para guardar la venta.
+- El mensaje de bloqueo por stock indica cantidad solicitada y disponible en la ubicación elegida.
