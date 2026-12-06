@@ -67,3 +67,10 @@ ACTUALIZACIÓN: VENTAS MAYORISTAS Y STOCK
 - “Tienda donde se realiza la venta” y “Descontar stock de” son campos separados. Puede registrar la venta en Tienda 1 y descontar la prenda de Tienda 2 o del depósito, sin registrar una transferencia previa. Cada producto del pedido surtido puede descontarse de un origen distinto.
 - Si cambia el producto, el origen o la modalidad antes de agregar, las cantidades ingresadas quedan guardadas como borrador para no tener que volver a cargarlas.
 - Para publicar esta actualización, reemplace los archivos del sitio por los de este ZIP, incluyendo index.html, upgrades.js, firebase-bridge.js, firestore.rules, sw.js y los archivos restantes. Luego actualice la página y, si la app está instalada, ciérrela y vuelva a abrirla para que descargue la nueva versión.
+
+
+ACTUALIZACIÓN: TRANSFERENCIAS ENTRE UBICACIONES
+- En “Transferencias”, seleccione el producto, el origen (cualquier tienda o el depósito) y el destino (cualquier otra ubicación).
+- Se muestran las existencias por talle en ambos lugares. El botón de curva completa transfiere una unidad de cada talle que tenga saldo en el origen.
+- Al confirmar, se descuenta del origen, se suma al destino, se registra en el historial y se actualizan la pestaña Stock y el formulario de ventas.
+- No se puede seleccionar el mismo lugar como origen y destino ni transferir más unidades de las disponibles.
