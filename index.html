@@ -121,4 +121,40 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="./firebase-bridge.js"></script></body></html>
+<script src="./firebase-bridge.js"></script>
+<script>
+// Torna visíveis falhas que antes podiam interromper a finalização sem aviso.
+(() => {
+  const button = document.getElementById('finishSale');
+  if (!button) return;
+  let box = document.getElementById('saleErrorMessage');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'saleErrorMessage';
+    box.setAttribute('role', 'alert');
+    box.style.cssText = 'display:none;margin:12px 0;padding:14px 18px;border:1px solid #e3a2a2;border-radius:10px;background:#fff0f0;color:#8b1e1e;font-weight:700;white-space:pre-wrap';
+    button.parentElement.insertBefore(box, button);
+  }
+  const report = message => {
+    box.textContent = 'No se pudo completar la venta. ' + message + ' Revise “Ventas realizadas” y el stock antes de volver a intentarlo.';
+    box.style.display = 'block';
+    box.scrollIntoView({behavior: 'smooth', block: 'center'});
+  };
+  const original = button.onclick;
+  if (typeof original === 'function') {
+    button.onclick = function(event) {
+      box.style.display = 'none';
+      try { return original.call(this, event); }
+      catch (error) {
+        console.error('Error al finalizar venta:', error);
+        report(error && error.message ? error.message : String(error));
+      }
+    };
+  } else {
+    button.addEventListener('click', () => report('El código de ventas no se cargó. Recargue la página y vuelva a intentarlo.'), true);
+  }
+  window.addEventListener('error', event => {
+    if (event.error) console.error('Error de la aplicación:', event.error);
+  });
+})();
+</script></body></html>

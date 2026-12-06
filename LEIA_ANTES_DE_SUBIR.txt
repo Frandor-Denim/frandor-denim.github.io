@@ -1,7 +1,7 @@
 FRANDOR DENIM — FIREBASE: ARQUIVOS E CONFIGURAÇÃO
 
 PARA O SITE GITHUB PAGES
-Extraia o ZIP e coloque estes itens no nível principal (raiz) do repositório, substituindo os arquivos de mesmo nome:
+Importante: extraia o conteúdo do ZIP e coloque estes itens diretamente no nível principal (raiz) do repositório. Não envie a pasta que contém os arquivos como uma subpasta. Substitua os arquivos de mesmo nome:
 - index.html
 - upgrades.js
 - firebase-bridge.js
