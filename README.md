@@ -18,7 +18,8 @@ Aplicación web progresiva para organizar el stock, las ventas y el flujo de pro
 - **Cuentas corrientes:** registro de saldos, pagos y cuotas con fechas de vencimiento.
 - **Producción y lavado:** órdenes de producción, seguimiento de costura, envío y recepción de lavandería, costos y comparación entre proveedores.
 - **Copias de seguridad:** exportación e importación de datos en formato JSON.
-- **Conexión con Firebase:** autenticación y sincronización de datos con ambientes separados de pruebas y producción.
+- **Acceso protegido:** el sistema solicita el correo y la contraseña individual de Firebase antes de mostrar las funciones. Solo permite entrar a cuentas cuyo perfil tenga `activo: true` en `frandor_access/{UID}`.
+- **Conexión con Firebase:** sincronización de datos con ambientes separados de pruebas y producción.
 - **PWA:** interfaz adaptable e instalable en dispositivos compatibles.
 
 ## Tecnologías
@@ -35,13 +36,14 @@ El sitio está publicado con GitHub Pages. Para ejecutar una copia propia se req
 
 La configuración web de Firebase que aparece en el cliente identifica el proyecto, pero no reemplaza las reglas de seguridad. No se deben publicar contraseñas, claves de cuenta de servicio ni datos personales reales.
 
-El botón **Ajustar stock** se muestra a los perfiles cuyo documento `frandor_access/{UID}` tenga el campo `rol` con el valor `owner`. En esta versión, las reglas de Firestore todavía autorizan el acceso general a los datos a cualquier perfil activo; antes de crear cuentas para empleados, hay que implementar y verificar permisos por rol también en el acceso a los datos.
+El botón **Ajustar stock** se muestra a los perfiles cuyo documento `frandor_access/{UID}` tenga el campo `rol` con el valor `owner`. Las reglas de Firestore limitan las colecciones sincronizadas a usuarios con `activo: true`; los permisos por función y por tienda todavía no están separados. No cree cuentas de empleados con acceso activo hasta configurar esos permisos. Cada persona debe usar su propia cuenta de Firebase Authentication; no comparta contraseñas ni use una clave común.
 
 ## Privacidad y datos
 
 - Use datos ficticios para demostraciones y pruebas.
 - No incluya información de clientes, contraseñas ni credenciales privadas en el repositorio.
 - Antes de operar con datos reales, revise las reglas de Firestore, los permisos de acceso, las copias de seguridad y la separación entre pruebas y producción.
+- La pantalla de acceso bloquea el uso normal del sitio y Firestore aplica reglas a la nube. Los datos guardados en el almacenamiento local del navegador no están cifrados; proteja el dispositivo, cierre sesión cuando termine y no deje el navegador desbloqueado.
 
 ## Alcance actual
 

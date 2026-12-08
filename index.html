@@ -8,6 +8,14 @@
 </style>
 </head>
 <body>
+<section id="accessGate" role="dialog" aria-modal="true" aria-labelledby="accessGateTitle" style="position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:#080b18;color:#fff;text-align:center">
+<div style="width:min(100%,460px);padding:28px;background:#fff;color:#18181b;border:1px solid #c9a45a;border-radius:16px;box-shadow:0 20px 70px #0008">
+<h1 id="accessGateTitle" style="margin:0 0 8px;font:600 1.35rem Georgia,serif;letter-spacing:.12em">FRANDOR DENIM</h1>
+<p style="margin:0 0 14px;color:#626675">Acceso protegido</p>
+<p id="accessGateStatus" role="status" aria-live="polite" style="margin:0 0 18px">Verificando la conexión segura…</p>
+<button id="accessGateLogin" class="btn gold" type="button" disabled>Ingresar con correo y contraseña</button>
+<p style="margin:14px 0 0;color:#626675;font-size:.82rem">Use su cuenta individual autorizada en Firebase.</p>
+</div></section>
 <header><div class="brand"><img id="brandLogo" alt="Logotipo FRANDOR DENIM"><div><h1>FRANDOR DENIM</h1><p>GESTIÓN DE STOCK Y VENTAS</p></div></div><nav class="tabs" aria-label="Secciones"><button class="tab active" data-tab="stock">Stock</button><button class="tab" data-tab="venta">Registrar venta</button><button class="tab" data-tab="ingreso">Cargar stock</button><button class="tab" data-tab="transferencia">Transferencias</button><button class="tab" data-tab="produccion">Producción</button><button class="tab" data-tab="locales">Tiendas</button><button class="tab" data-tab="producto">Nuevo producto</button><button class="tab" data-tab="ventas-realizadas">Ventas realizadas</button><button class="tab" data-tab="historial">Historial y curva</button></nav><button type="button" id="installApp" class="install-btn">Instalar aplicación</button><div id="networkStatus" class="network-status" role="status" aria-live="polite"></div></header>
 <main class="wrap">
 <section id="stock" class="panel active"><div class="card"><div class="grid g3"><div><label for="buscar">Buscar producto, código o color</label><input id="buscar" placeholder="Nombre, SKU, color…"></div><div><label for="minSurtido">Mínimo de prendas para mayorista surtido</label><input id="minSurtido" type="number" min="1" value="6"></div><div class="row end"><button class="btn light" id="exportJson">Guardar copia JSON</button><label class="btn light" style="margin:0;cursor:pointer">Restaurar copia<input id="importJson" type="file" accept="application/json" hidden></label><button class="btn light" id="reset">Restablecer ejemplo</button></div></div></div><div class="card"><h2>Stock por producto y talle · Tiendas / Depósito</h2><div class="tablewrap"><table><thead><tr><th>Foto</th><th>SKU / Producto</th><th>Color</th><th>Precios</th><th>Talles · Local | Depósito</th><th>Totales</th><th>Acción</th></tr></thead><tbody id="stockTable"></tbody></table></div></div></section>
@@ -176,40 +184,4 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="./firebase-bridge.js"></script>
-<script>
-// Torna visíveis falhas que antes podiam interromper a finalização sem aviso.
-(() => {
-  const button = document.getElementById('finishSale');
-  if (!button) return;
-  let box = document.getElementById('saleErrorMessage');
-  if (!box) {
-    box = document.createElement('div');
-    box.id = 'saleErrorMessage';
-    box.setAttribute('role', 'alert');
-    box.style.cssText = 'display:none;margin:12px 0;padding:14px 18px;border:1px solid #e3a2a2;border-radius:10px;background:#fff0f0;color:#8b1e1e;font-weight:700;white-space:pre-wrap';
-    button.parentElement.insertBefore(box, button);
-  }
-  const report = message => {
-    box.textContent = 'No se pudo completar la venta. ' + message + ' Revise “Ventas realizadas” y el stock antes de volver a intentarlo.';
-    box.style.display = 'block';
-    box.scrollIntoView({behavior: 'smooth', block: 'center'});
-  };
-  const original = button.onclick;
-  if (typeof original === 'function') {
-    button.onclick = function(event) {
-      box.style.display = 'none';
-      try { return original.call(this, event); }
-      catch (error) {
-        console.error('Error al finalizar venta:', error);
-        report(error && error.message ? error.message : String(error));
-      }
-    };
-  } else {
-    button.addEventListener('click', () => report('El código de ventas no se cargó. Recargue la página y vuelva a intentarlo.'), true);
-  }
-  window.addEventListener('error', event => {
-    if (event.error) console.error('Error de la aplicación:', event.error);
-  });
-})();
-</script></body></html>
+<script src="./firebase-bridge.js"></script></body></html>
