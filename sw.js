@@ -1,10 +1,11 @@
-const CACHE_NAME = 'frandor-denim-shell-v30';
+const CACHE_NAME = 'frandor-denim-shell-v33';
 const APP_BASE = new URL('./', self.location.href);
 const SHELL = [
   APP_BASE.href,
   new URL('index.html', APP_BASE).href,
   new URL('upgrades.js', APP_BASE).href,
   new URL('firebase-bridge.js', APP_BASE).href,
+  new URL('frandor_logo.png', APP_BASE).href,
   new URL('manifest.webmanifest', APP_BASE).href,
   new URL('icons/icon-192.png', APP_BASE).href,
   new URL('icons/icon-512.png', APP_BASE).href

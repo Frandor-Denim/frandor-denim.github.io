@@ -37,8 +37,9 @@
   const status = $('#fbStatus'), actions = $('#fbActions'), envSelect = $('#fbEnv'), connect = $('#fbConnect'), signOut = $('#fbSignOut');
   envSelect.value = activeEnv || 'test';
   const modal=document.createElement('dialog');
-  modal.innerHTML=`<form id="fbLoginForm" method="dialog" style="min-width:min(90vw,360px);padding:8px"><h2 style="margin-top:0">Ingresar a FRANDOR DENIM</h2><label for="fbEmail">Correo electrónico</label><input id="fbEmail" type="email" autocomplete="username" required style="width:100%;padding:10px;margin:5px 0 12px"><label for="fbPassword">Contraseña</label><input id="fbPassword" type="password" autocomplete="current-password" required style="width:100%;padding:10px;margin:5px 0 14px"><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn light" value="cancel">Cancelar</button><button id="fbLoginSubmit" class="btn gold" value="login">Ingresar</button></div><p id="fbLoginError" class="hint" role="alert"></p></form>`;
+  modal.innerHTML=`<form id="fbLoginForm" method="dialog" style="min-width:min(90vw,360px);padding:8px"><img id="fbLoginLogo" alt="Marca FRANDOR DENIM" style="display:block;width:92px;height:92px;object-fit:cover;border-radius:50%;border:1px solid #c9a45c;margin:0 auto 12px"><h2 style="margin-top:0;text-align:center">Iniciar sesión</h2><label for="fbEmail">Correo electrónico</label><input id="fbEmail" type="email" autocomplete="username" required style="width:100%;padding:10px;margin:5px 0 12px"><label for="fbPassword">Contraseña</label><input id="fbPassword" type="password" autocomplete="current-password" required style="width:100%;padding:10px;margin:5px 0 14px"><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn light" value="cancel">Cancelar</button><button id="fbLoginSubmit" class="btn gold" value="login">Ingresar</button></div><p id="fbLoginError" class="hint" role="alert"></p></form>`;
   document.body.append(modal);
+  const modalLogo=$('#fbLoginLogo',modal); if(modalLogo&&window.FRANDOR_BRAND_LOGO) modalLogo.src=window.FRANDOR_BRAND_LOGO;
   const error=$('#fbLoginError',modal);
   if (!window.firebase) { status.textContent='No se pudo cargar Firebase. Compruebe su conexión a internet.'; if(gateStatus)gateStatus.textContent='No se pudo cargar Firebase. Compruebe su conexión a internet y vuelva a cargar la página.'; return; }
   try { firebase.initializeApp(firebaseConfig); auth=firebase.auth(); db=firebase.firestore(); }
@@ -122,11 +123,11 @@
   auth.onAuthStateChanged(async user=>{
     currentRole='';
     if(!user){gateRetry=false;if(gateLogin)gateLogin.textContent='Ingresar con correo y contraseña';setGate(false,'Inicie sesión con su correo y contraseña de Firebase para acceder.');updateControls(null);window.dispatchEvent(new CustomEvent('frandor-role-changed',{detail:{role:''}}));return;}
-    setGate(false,'Verificando que su cuenta tenga autorización…');
+    setGate(false,`Correo y contraseña aceptados para ${user.email||'esta cuenta'}. Comprobando su perfil de acceso…`);
     updateControls(user);
     let authorized=false;
     try{
-      const profile=await withTimeout(db.collection('frandor_access').doc(user.uid).get(),15000,'Se agotó el tiempo al verificar el perfil. Compruebe la conexión a internet.');
+      const profile=await withTimeout(db.collection('frandor_access').doc(user.uid).get(),7000,'La contraseña fue aceptada, pero Firestore no respondió al verificar frandor_access. Revise la conexión, el UID del documento y las reglas publicadas.');
       const data=profile.data()||{};
       if(auth.currentUser?.uid!==user.uid)return;
       if(!profile.exists||data.activo!==true){setGate(false,'Esta cuenta no está autorizada. Pida al administrador que active su UID en frandor_access.');currentRole='';window.dispatchEvent(new CustomEvent('frandor-role-changed',{detail:{role:''}}));await auth.signOut();return;}
@@ -134,7 +135,7 @@
       authorized=true;
     }catch(e){currentRole='';gateRetry=true;if(gateLogin)gateLogin.textContent='Reintentar';setGate(false,`No se pudo verificar su autorización: ${e.message||e.code||'error desconocido'}. Compruebe internet, que el documento frandor_access/{UID} exista con activo = true y que las reglas de Firestore estén publicadas.`);actions.textContent='No se pudo leer el perfil de acceso: '+(e.message||e);}
     window.dispatchEvent(new CustomEvent('frandor-role-changed',{detail:{role:currentRole}}));
-    if(authorized&&activeEnv){setGate(false,'Cuenta autorizada. Cargando los datos de Firebase…');try{const result=await withTimeout(applyRemote(activeEnv),25000,'Se agotó el tiempo al cargar los datos. Revise la conexión y las reglas de Firestore.');actions.textContent=result.initialized?'Datos cargados desde Firebase.':`El ambiente ${activeEnv==='test'?'de pruebas':'de producción'} todavía no está inicializado. Elija qué importar en “Preparar Firebase”.`;}catch(e){authorized=false;gateRetry=true;if(gateLogin)gateLogin.textContent='Reintentar';setGate(false,`La cuenta está autorizada, pero no se pudieron cargar los datos: ${e.message||e.code||'error desconocido'}. Publique la versión actualizada de firestore.rules y vuelva a cargar la página.`);actions.textContent='No se pudo leer Firestore: '+(e.message||e);}}
+    if(authorized&&activeEnv){setGate(false,'Perfil confirmado. Cargando los datos de Firebase…');try{const result=await withTimeout(applyRemote(activeEnv),15000,'La cuenta está autorizada, pero Firebase tardó demasiado en cargar los datos. Revise la conexión y las reglas de Firestore.');actions.textContent=result.initialized?'Datos cargados desde Firebase.':`El ambiente ${activeEnv==='test'?'de pruebas':'de producción'} todavía no está inicializado. Elija qué importar en “Preparar Firebase”.`;}catch(e){authorized=false;gateRetry=true;if(gateLogin)gateLogin.textContent='Reintentar';setGate(false,`La cuenta está autorizada, pero no se pudieron cargar los datos: ${e.message||e.code||'error desconocido'}. Publique la versión actualizada de firestore.rules y vuelva a cargar la página.`);actions.textContent='No se pudo leer Firestore: '+(e.message||e);}}
     if(authorized)setGate(true,'Acceso autorizado.');
   });
 })();
