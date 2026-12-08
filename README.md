@@ -9,6 +9,7 @@ Aplicación web progresiva para organizar el stock, las ventas y el flujo de pro
 ## Funciones principales
 
 - **Stock por producto, talle y ubicación:** registro de prendas perfectas y con defecto, entradas y consultas por tienda o depósito.
+- **Ajustes de stock con motivo:** clasificación de prendas defectuosas, retiros por regalo o uso como molde y registro de otros motivos en el historial.
 - **Transferencias:** movimiento de prendas entre ubicaciones con registro en el historial.
 - **Ventas minoristas y mayoristas:** selección de productos y cantidades por talle, venta por curva o surtido, descuentos fijos o porcentuales, medios de pago y datos de envío.
 - **Edición del pedido antes de finalizar:** ajuste de cantidades por talle, actualización de subtotales y confirmación de venta.
