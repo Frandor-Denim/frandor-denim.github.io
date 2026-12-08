@@ -12,7 +12,7 @@
   };
   const kinds = ['productos','historial','clientes','localizaciones','telas','ordenesProduccion','lavados','lavanderias','cuentasCorrientes','talleres'];
   const activeKey = 'frandor_firebase_active_env_v1';
-  let auth, db, activeEnv = localStorage.getItem(activeKey) || '', syncBusy = false, saveTimer = 0;
+  let auth, db, activeEnv = localStorage.getItem(activeKey) || '', syncBusy = false, saveTimer = 0, currentRole = '';
   const $ = (s, r=document) => r.querySelector(s);
   const safeId = value => String(value ?? '').replaceAll('/', '_').slice(0, 140) || 'sin-id';
   const collectionName = (env, key) => `frandor_${env}_${key}`;
@@ -77,6 +77,7 @@
     return {initialized:true,version:remote.version};
   }
   window.FrandorFirebase={
+    getCurrentRole(){return currentRole;},
     async importSelected(bundle,env=envSelect.value){
       if(!auth.currentUser) throw new Error('Inicie sesión primero.');
       const merged={productos:[],historial:[],clientes:[],localizaciones:[],telas:[],ordenesProduccion:[],lavados:[],lavanderias:[],cuentasCorrientes:[],talleres:[],minSurtido:6};
@@ -104,5 +105,16 @@
   $('#fbLoginForm',modal).addEventListener('submit',async e=>{e.preventDefault();if(e.submitter?.value==='cancel'){modal.close();return;}const btn=$('#fbLoginSubmit',modal);btn.disabled=true;error.textContent='';try{await auth.signInWithEmailAndPassword($('#fbEmail',modal).value.trim(),$('#fbPassword',modal).value);modal.close();}catch(err){error.textContent=err.code==='auth/invalid-credential'?'Correo o contraseña incorrectos.':(err.message||'No se pudo iniciar sesión.');}finally{btn.disabled=false;}});
   signOut.addEventListener('click',()=>auth.signOut());
   envSelect.addEventListener('change',async()=>{if(!auth.currentUser){updateControls(null);return;}updateControls(auth.currentUser);if(confirm(`¿Cargar los datos guardados en el ambiente ${envSelect.value==='test'?'de pruebas':'de producción'}? Esto reemplazará los datos visibles en este dispositivo por los de ese ambiente.`)){try{const result=await applyRemote(envSelect.value);actions.textContent=result.initialized?'Ambiente cargado desde Firebase.':`Ese ambiente aún está vacío. En “Preparar Firebase” seleccione los datos iniciales.`;}catch(e){actions.textContent=e.message||String(e);}}});
-  auth.onAuthStateChanged(async user=>{updateControls(user);if(user){try{if(activeEnv){const result=await applyRemote(activeEnv);actions.textContent=result.initialized?'Datos cargados desde Firebase.':`El ambiente ${activeEnv} todavía no está inicializado. Elija qué importar en “Preparar Firebase”.`;}}catch(e){actions.textContent='No se pudo leer Firestore: '+(e.message||e);}}});
+  auth.onAuthStateChanged(async user=>{
+    currentRole='';
+    if(!user){updateControls(null);window.dispatchEvent(new CustomEvent('frandor-role-changed',{detail:{role:''}}));return;}
+    updateControls(user);
+    try{
+      const profile=await db.collection('frandor_access').doc(user.uid).get();
+      const data=profile.data()||{};
+      currentRole=String(data.rol||data.role||'').trim().toLowerCase();
+    }catch(e){currentRole='';actions.textContent='No se pudo leer el perfil de acceso: '+(e.message||e);}
+    window.dispatchEvent(new CustomEvent('frandor-role-changed',{detail:{role:currentRole}}));
+    if(activeEnv){try{const result=await applyRemote(activeEnv);actions.textContent=result.initialized?'Datos cargados desde Firebase.':`El ambiente ${activeEnv==='test'?'de pruebas':'de producción'} todavía no está inicializado. Elija qué importar en “Preparar Firebase”.`;}catch(e){actions.textContent='No se pudo leer Firestore: '+(e.message||e);}}
+  });
 })();

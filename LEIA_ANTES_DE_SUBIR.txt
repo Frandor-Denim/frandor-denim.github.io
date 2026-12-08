@@ -15,8 +15,8 @@ CONFIGURAÇÃO DE ACESSO DO DONO (uma vez)
 1. Firebase Console > Firestore Database > Reglas. Copie o conteúdo de firestore.rules para a tela e clique Publicar.
 2. Firebase Console > Authentication > Usuarios. Copie o UID da conta do dono.
 3. Firestore Database > Datos > Iniciar colección. Nome: frandor_access.
-4. ID do documento: cole o UID. Crie o campo activo, tipo booleano, valor true. Pode também adicionar rol, tipo string, valor owner.
-5. Não cadastre funcionários ainda: esta primeira versão autoriza integralmente os usuários com esse campo ativo. As permissões por função e por loja precisam ser adicionadas antes dos logins da equipe.
+4. ID do documento: cole o UID. Crie o campo activo, tipo booleano, valor true, e o campo rol, tipo string, valor owner, para cada proprietário.
+5. O botão “Ajustar stock” só aparece para perfis com rol = owner. As regras atuais do Firestore ainda autorizam todos os perfis activos às coleções da aplicação. Não cadastre funcionários até configurar e verificar permissões por função também nas regras e no sistema de sincronização.
 
 COMO COMEÇAR
 1. Abra o site publicado e clique Ingresar na faixa Conexión Firebase.

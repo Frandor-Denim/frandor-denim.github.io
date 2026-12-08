@@ -9,7 +9,7 @@ Aplicación web progresiva para organizar el stock, las ventas y el flujo de pro
 ## Funciones principales
 
 - **Stock por producto, talle y ubicación:** registro de prendas perfectas y con defecto, entradas y consultas por tienda o depósito.
-- **Ajustes de stock con motivo:** clasificación de prendas defectuosas, retiros por regalo o uso como molde y registro de otros motivos en el historial.
+- **Ajustes de stock para propietarios:** reclasificación de prendas defectuosas o retiro de unidades, con observación libre y opcional en el historial.
 - **Transferencias:** movimiento de prendas entre ubicaciones con registro en el historial.
 - **Ventas minoristas y mayoristas:** selección de productos y cantidades por talle, venta por curva o surtido, descuentos fijos o porcentuales, medios de pago y datos de envío.
 - **Edición del pedido antes de finalizar:** ajuste de cantidades por talle, actualización de subtotales y confirmación de venta.
@@ -34,6 +34,8 @@ Aplicación web progresiva para organizar el stock, las ventas y el flujo de pro
 El sitio está publicado con GitHub Pages. Para ejecutar una copia propia se requiere configurar un proyecto de Firebase, habilitar los proveedores de acceso necesarios, revisar las reglas de Firestore y utilizar la configuración de la aplicación web correspondiente. La sincronización con Firebase depende de esa configuración y de los permisos del usuario.
 
 La configuración web de Firebase que aparece en el cliente identifica el proyecto, pero no reemplaza las reglas de seguridad. No se deben publicar contraseñas, claves de cuenta de servicio ni datos personales reales.
+
+El botón **Ajustar stock** se muestra a los perfiles cuyo documento `frandor_access/{UID}` tenga el campo `rol` con el valor `owner`. En esta versión, las reglas de Firestore todavía autorizan el acceso general a los datos a cualquier perfil activo; antes de crear cuentas para empleados, hay que implementar y verificar permisos por rol también en el acceso a los datos.
 
 ## Privacidad y datos
 
