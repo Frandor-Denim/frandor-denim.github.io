@@ -236,7 +236,7 @@
   const chosen = new Set();
   const categories = [
     ['productos', 'Productos y saldos'], ['historial', 'Historial de movimientos'], ['clientes', 'Clientes y permisos de contacto'],
-    ['localizaciones', 'Tiendas y depósito'], ['telas', 'Telas y lotes'], ['ordenesProduccion', 'Órdenes y recepciones de producción'], ['lavados', 'Envíos y recepciones de lavado'], ['lavanderias', 'Lavanderías registradas'], ['talleres', 'Talleres'], ['ajustes', 'Configuración comercial'], ['cuentasCorrientes', 'Cuentas corrientes y pagos']
+    ['localizaciones', 'Tiendas y depósito'], ['telas', 'Telas y lotes'], ['insumos', 'Stock de materiales e insumos'], ['comprasEmpresa', 'Historial de compras de materiales'], ['ordenesProduccion', 'Órdenes y recepciones de producción'], ['lavados', 'Envíos y recepciones de lavado'], ['lavanderias', 'Lavanderías registradas'], ['talleres', 'Talleres'], ['ajustes', 'Configuración comercial'], ['cuentasCorrientes', 'Cuentas corrientes y pagos']
   ];
   const fmt = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const getList = (s, key) => key === 'talleres' ? (Array.isArray(s.talleres) ? s.talleres : []) : key === 'ajustes' ? [{ minSurtido: s.minSurtido }] : (Array.isArray(s[key]) ? s[key] : []);
@@ -250,6 +250,8 @@
     if (key === 'clientes') return [item.nombre || 'Sin nombre', item.telefono || 'Sin teléfono', item.aceptaMarketingWhatsApp ? 'autorizó novedades' : 'sin autorización'].join(' · ');
     if (key === 'localizaciones') return `${item.nombre || item.id} · ${item.tipo || ''} · ${item.activa === false ? 'inactiva/archivada' : 'activa'}`;
     if (key === 'telas') return [item.nombre, item.calidad, item.lote, `disponible: ${item.metrosDisponibles ?? item.metros ?? '—'} m`].filter(Boolean).join(' · ');
+    if (key === 'insumos') return [item.nombre, item.codigoLote, `stock: ${item.cantidad ?? 0} ${item.unidad || ''}`, item.proveedor].filter(Boolean).join(' · ');
+    if (key === 'comprasEmpresa') return [item.fecha, item.material, item.codigoLote, `${item.cantidad ?? 0} ${item.unidad || ''}`, item.proveedor, `total: ${item.total ?? 0}`].filter(Boolean).join(' · ');
     if (key === 'lavanderias') return `${item.nombre || 'Lavandería'} · referencia por prenda: ARS ${Number(item.precioReferencia||0).toLocaleString('es-AR')}`;
     if (key === 'lavados') return `${item.modelo || 'Modelo'} · ${item.localLavado || 'Lavandería'} · enviado: ${item.totalEnviado || 0} · recibido: ${item.totalRecibido || 0} · ${item.estado || ''}`;
     if (key === 'ordenesProduccion') return [item.productoNombre || item.modelo || item.productoId, item.taller, item.fecha, `solicitadas: ${item.totalSolicitado ?? '—'}`, `perfectas: ${item.totalPerfectas ?? '—'}`, `averiadas: ${item.totalAveriadas ?? '—'}`].filter(Boolean).join(' · ');

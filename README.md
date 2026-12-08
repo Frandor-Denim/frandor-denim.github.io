@@ -16,6 +16,7 @@ Aplicación web progresiva para organizar el stock, las ventas y el flujo de pro
 - **Ventas realizadas:** consulta del pedido, cancelación total o parcial con devolución de prendas al stock y registro de cambios de producto.
 - **Clientes:** identificación por teléfono e información de compras para facilitar el seguimiento de clientes frecuentes.
 - **Cuentas corrientes:** registro de saldos, pagos y cuotas con fechas de vencimiento.
+- **Compras de la empresa:** registro de telas e insumos por metros o unidades, saldo de materiales por unidad y código/lote, proveedor, fecha, precio unitario, total calculado e historial de compras.
 - **Producción y lavado:** órdenes de producción, seguimiento de costura, envío y recepción de lavandería, costos y comparación entre proveedores.
 - **Copias de seguridad:** exportación e importación de datos en formato JSON.
 - **Acceso protegido:** el sistema solicita el correo y la contraseña individual de Firebase antes de mostrar las funciones. Solo permite entrar a cuentas cuyo perfil tenga `activo: true` en `frandor_access/{UID}`.

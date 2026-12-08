@@ -32,6 +32,12 @@ COMO COMEÇAR
 APAGAR DADOS DE TESTE
 O botão Borrar datos del ambiente de pruebas solicita que digite BORRAR PRUEBAS. Ele apaga somente os documentos do ambiente de testes no Firestore. Não apaga a Producción nem os dados locais do aparelho. Para iniciar outro teste, volte a Preparar Firebase, marque o conjunto desejado e envie novamente a Pruebas.
 
+COMPRAS DE MATERIAIS E INSUMOS
+- A tela “Compras de otros materiales e insumos” registra material, fornecedor, data, unidade (metros ou unidades), quantidade, código ou lote, preço unitário e total calculado.
+- O estoque acumula compras do mesmo material, unidade e código/lote; sem código/lote, agrupa pelo material e unidade. O histórico permite consultar cada compra.
+- A compra de tela também grava preço por metro, custo total e aparece no histórico junto com as outras compras. O saldo da tela continua disponível para as ordens de produção.
+- Publique as regras atualizadas de firestore.rules para permitir a sincronização das coleções insumos e comprasEmpresa. Na próxima importação, marque “Stock de materiales e insumos” e “Historial de compras de materiales”.
+
 NOVAS FUNÇÕES DESTA VERSÃO
 - A aba Clientes reúne clientes por telefone e ordena por gasto, compras ou prendas. A autorização para promoções continua indicada individualmente; a exportação da lista não envia mensagens. Compras antigas sem número de venda são estimadas por data.
 - Em Cadastro, “Agregar talle 36” inclui esse talle na lista do modelo.
