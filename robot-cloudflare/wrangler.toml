@@ -1,0 +1,26 @@
+name = "frandor-denim-robot"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+FIREBASE_PROJECT_ID = "frandor-denim"
+APP_ORIGIN = "https://frandor-denim.github.io"
+FALLBACK_HOUR_AR = "12"
+FALLBACK_MINUTE_AR = "0"
+INSTAGRAM_GRAPH_HOST = "graph.instagram.com"
+INSTAGRAM_GRAPH_VERSION = "v27.0"
+ENABLE_INSTAGRAM_PUBLISHING = "false"
+
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "frandor-robot"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "frandor-robot-media"

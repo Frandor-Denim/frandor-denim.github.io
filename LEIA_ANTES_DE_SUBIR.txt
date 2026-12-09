@@ -3,6 +3,7 @@ FRANDOR DENIM — FIREBASE: ARQUIVOS E CONFIGURAÇÃO
 PARA O SITE GITHUB PAGES
 Extraia o ZIP e coloque estes itens no nível principal (raiz) do repositório, substituindo os arquivos de mesmo nome:
 - index.html
+- marketing.js
 - upgrades.js
 - firebase-bridge.js
 - sw.js
@@ -45,6 +46,14 @@ NOVAS FUNÇÕES DESTA VERSÃO
 
 LIMITES DESTA VERSÃO
 - Sincroniza os registros operacionais listados na seleção, depois que um ambiente é inicializado.
-- As publicações e seus arquivos de mídia continuam neste dispositivo; não são enviados ao Firebase nesta atualização.
+- As publicações e seus arquivos de mídia agora são sincronizados com o serviço separado do robô depois que Cloudflare for configurado. Um domínio próprio não amplia os limites do plano gratuito.
 - Não crie dados reais em Pruebas. Quando estiver pronta para dados reais, escolha Producción e faça uma nova seleção.
 - A API key em firebase-bridge.js é a configuração pública normal de um app web; nunca publique senha de usuário nem credenciais de conta de serviço.
+
+
+AGENDA DE MARKETING E PAUSA SAZONAL
+- A nova aba Marketing guarda uma agenda compartilhada no serviço do robô. É possível programar quantas publicações quiser; para começar, recomendamos até duas por dia e revisar o uso do plano gratuito antes de aumentar. Salvar, editar ou cancelar uma publicação ainda não enviada atualiza essa agenda.
+- A seleção de mídia envia o arquivo ao armazenamento configurado para o robô.
+- Para cada produto, em Editar produto, há dois controles separados: “Habilitado para ventas” e “Incluir en tienda online y publicidad”. Pausar não apaga o produto nem o estoque; ao reativar, ele volta a ser elegível.
+- O aplicativo só envia o resumo do estoque ao robô depois de sincronizar o estado com Firebase. Para configurar o robô, siga robot-cloudflare/README.md.
+- Esta versão prepara a agenda, as mídias, a cópia do estado do estoque e as regras de seleção/repetição. O conector inicial para Instagram (feed e Reels) está incluído, mas exige credenciais e autorização oficial. TikTok ainda requer aprovação e implementação do conector; Status do WhatsApp não pode ser publicado por esta API. O conector da loja virtual também depende da plataforma da loja.

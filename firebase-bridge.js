@@ -88,6 +88,7 @@
     localStorage.setItem(KEY,JSON.stringify(state));
     activeEnv=env;localStorage.setItem(activeKey,env);
     if(typeof render==='function') render();
+    notifyRobotStock();
     return {initialized:true,version:remote.version};
   }
   window.FrandorFirebase={
@@ -114,7 +115,8 @@
     }
   };
   const originalSave=window.save;
-  if(typeof originalSave==='function') window.save=function(){originalSave();if(accessGranted&&auth.currentUser&&activeEnv){clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{if(syncBusy)return;syncBusy=true;try{const remote=await readRemote(activeEnv);if(!remote.initialized)return;const version=await writeState(activeEnv,state,remote.version);actions.textContent=`Sincronizado con Firebase · versión ${version} · ambiente ${activeEnv==='test'?'pruebas':'producción'}.`;}catch(e){actions.textContent='Guardado localmente; error al sincronizar: '+(e.message||e); }finally{syncBusy=false;}},700);}};
+  function notifyRobotStock(){if(!accessGranted||!auth.currentUser||!activeEnv)return;const snapshot={environment:activeEnv,updatedAt:new Date().toISOString(),products:(state.productos||[]).map(p=>({id:String(p.id||''),name:String(p.nombre||''),sku:String(p.sku||''),saleEnabled:p.ventaActiva!==false,onlineEnabled:p.incluirEnTiendaOnline!==false,stock:Object.fromEntries(Object.entries(p.talles||{}).map(([size,locs])=>[size,Object.values(locs||{}).reduce((sum,n)=>sum+(Number(n)||0),0)])),total:Object.values(p.talles||{}).reduce((sum,locs)=>sum+Object.values(locs||{}).reduce((a,n)=>a+(Number(n)||0),0),0),photoUrl:String(p.fotoUrl||p.imagenUrl||'')}))};window.dispatchEvent(new CustomEvent('frandor-state-synced',{detail:snapshot}));}
+  if(typeof originalSave==='function') window.save=function(){originalSave();if(accessGranted&&auth.currentUser&&activeEnv){clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{if(syncBusy)return;syncBusy=true;try{const remote=await readRemote(activeEnv);if(!remote.initialized)return;const version=await writeState(activeEnv,state,remote.version);actions.textContent=`Sincronizado con Firebase · versión ${version} · ambiente ${activeEnv==='test'?'pruebas':'producción'}.`;notifyRobotStock();}catch(e){actions.textContent='Guardado localmente; error al sincronizar: '+(e.message||e); }finally{syncBusy=false;}},700);}};
   connect.addEventListener('click',()=>{error.textContent='';modal.showModal();});
   gateLogin?.addEventListener('click',()=>{if(gateRetry){window.location.reload();return;}connect.click();});
   $('#fbLoginForm',modal).addEventListener('submit',async e=>{e.preventDefault();if(e.submitter?.value==='cancel'){modal.close();return;}const btn=$('#fbLoginSubmit',modal);btn.disabled=true;error.textContent='';try{await auth.signInWithEmailAndPassword($('#fbEmail',modal).value.trim(),$('#fbPassword',modal).value);modal.close();}catch(err){error.textContent=err.code==='auth/invalid-credential'?'Correo o contraseña incorrectos.':(err.message||'No se pudo iniciar sesión.');}finally{btn.disabled=false;}});
