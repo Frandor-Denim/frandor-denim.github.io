@@ -3,6 +3,7 @@
   'use strict';
   const URL_KEY = 'frandor_robot_api_url_v1';
   const status = document.getElementById('robotStatus');
+  const saveStatus = document.getElementById('robotSaveStatus');
   const urlInput = document.getElementById('robotApiUrl');
   const list = document.getElementById('robotPostList');
   const form = document.getElementById('robotPostForm');
@@ -29,6 +30,7 @@
     return body;
   }
   function show(message, bad=false) { status.textContent=message; status.style.color=bad?'#a62929':''; }
+  function showSave(message, bad=false) { if(!saveStatus)return; saveStatus.textContent=message; saveStatus.style.color=bad?'#a62929':'#167245'; }
   function esc(v) { return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   const dateText = v => { const d=new Date(v); return Number.isNaN(+d)?'—':d.toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'}); };
   document.getElementById('saveRobotUrl').addEventListener('click',()=>{
@@ -69,6 +71,7 @@
   });
   form.addEventListener('submit',async e=>{
     e.preventDefault();
+    showSave('');
     const platforms=[...form.querySelectorAll('[name="robotPlatform"]:checked')].map(x=>x.value),editingId=document.getElementById('robotPostId').value;
     if(!platforms.length)return show('Selecione pelo menos uma rede.',true);
     const scheduledAt=new Date(document.getElementById('robotPostAt').value);
@@ -80,8 +83,8 @@
       if(enteredMediaUrl&&!/^https:\/\//i.test(enteredMediaUrl))throw new Error('Informe um endereço HTTPS público para a mídia.');
       const mediaUrl=enteredMediaUrl||previousMediaUrl,keepExistingMedia=!!editingId&&!enteredMediaUrl;
       await request('/api/posts'+(editingId?'/'+encodeURIComponent(editingId):''),{method:editingId?'PUT':'POST',body:JSON.stringify({title:document.getElementById('robotPostTitle').value.trim(),caption:document.getElementById('robotPostCaption').value.trim(),scheduledAt:scheduledAt.toISOString(),platforms,productId:document.getElementById('robotPostProduct').value||null,repeatApproved:document.getElementById('robotRepeatApproved').checked,mediaUrl:mediaUrl||null,keepExistingMedia})});
-      form.reset();document.getElementById('robotPostId').value='';document.getElementById('robotCurrentMedia').value='';show('Publicação salva na agenda compartilhada do robô.');await loadPosts();
-    } catch(err){show(err.message||String(err),true);} finally {button.disabled=false;}
+      form.reset();document.getElementById('robotPostId').value='';document.getElementById('robotCurrentMedia').value='';showSave(editingId?'Alterações salvas na agenda do robô.':'Material salvo na agenda do robô.');await loadPosts();
+    } catch(err){const message=err.message||String(err);show(message,true);showSave(`Não foi possível salvar: ${message}`,true);} finally {button.disabled=false;}
   });
   window.addEventListener('frandor-state-synced',async e=>{
     if(!apiBase()||!e.detail?.products)return;
